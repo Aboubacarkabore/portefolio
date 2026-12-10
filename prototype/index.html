@@ -127,7 +127,7 @@
   .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 14px; }
   .lead { font-size: 1.12rem; color: var(--muted); }
   .meta { color: var(--muted); font-size: .92rem; margin-top: 18px; }
-  .static-logo { display: block; width: min(280px, 70vw); height: auto; border-radius: 18px; border: 3px solid var(--accent); margin: 0 0 24px; }
+  .static-logo { display: block; width: min(280px, 70vw); height: auto; border-radius: 18px; margin: 0 0 24px; }
   .notice { display: none; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
   .no-webgl .notice { display: block; }
 
@@ -531,7 +531,7 @@
 
     const world = new THREE.Group(); scene.add(world);
 
-    // Portrait : la photo entière dans un cadre aux coins arrondis, avec un liseré aux couleurs du site.
+    // Portrait : la photo entière, aux coins arrondis.
     const H = 6.2, W = H * 1125 / 1206; // proportions de bouba.jpeg (1125 × 1206)
     const roundRect = (w, h, r) => {
       const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -548,11 +548,8 @@
     const uv = photoGeo.attributes.uv, pos = photoGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / W + 0.5, pos.getY(i) / H + 0.5);
     const logoMat = new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, toneMapped: false });
-    const ringGeo = new THREE.ShapeGeometry(roundRect(W + 0.16, H + 0.16, 0.38), 12);
-    const ringMat = new THREE.MeshBasicMaterial({ transparent: true });
-    const frame = new THREE.Mesh(ringGeo, ringMat); frame.position.z = -0.02;
     const logo = new THREE.Group();
-    logo.add(frame, new THREE.Mesh(photoGeo, logoMat));
+    logo.add(new THREE.Mesh(photoGeo, logoMat));
     world.add(logo);
 
     // Positions des particules pour chaque forme.
@@ -679,7 +676,6 @@
       scene.background = new THREE.Color(c('--bg'));
       scene.fog.color.set(c('--bg'));
       U.uC1.value.set(c('--p1')); U.uC2.value.set(c('--p2'));
-      ringMat.color.set(c('--logo'));
       hubMat.color.set(c('--hub')); lineMat.color.set(c('--line')); pulseMat.color.set(light ? c('--accent') : '#ffffff');
       for (const m of [ptsMat, pulseMat]) { m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; }
       render(gsap.ticker.time);
@@ -709,7 +705,7 @@
       world.rotation.y = st.rotY + time * 0.06 * st.spin + mouse.x * 0.25;
       world.rotation.x = mouse.y * 0.15;
       logo.visible = st.logo > 0.01;
-      logoMat.opacity = ringMat.opacity = st.logo * st.intro;
+      logoMat.opacity = st.logo * st.intro;
       const wy = Math.atan2(Math.sin(world.rotation.y), Math.cos(world.rotation.y)); // angle ramené entre -π et π
       logo.rotation.y = Math.sin(time * 0.6) * 0.06 - wy; // le portrait reste face à la caméra, avec un léger balancement
       logo.scale.setScalar(0.85 + 0.15 * st.intro);
@@ -891,8 +887,8 @@
       lenis.destroy();
       cleanups.forEach((f) => f());
       labelsLayer.replaceChildren();
-      [photoGeo, ringGeo, ptsGeo, hubGeo, lineGeo, pulseGeo].forEach((g) => g.dispose());
-      [logoMat, ringMat, ptsMat, hubMat, lineMat, pulseMat].forEach((m) => m.dispose());
+      [photoGeo, ptsGeo, hubGeo, lineGeo, pulseGeo].forEach((g) => g.dispose());
+      [logoMat, ptsMat, hubMat, lineMat, pulseMat].forEach((m) => m.dispose());
       dotTex.dispose(); photoTex.dispose();
       renderer.dispose();
       html.classList.remove('anim');
