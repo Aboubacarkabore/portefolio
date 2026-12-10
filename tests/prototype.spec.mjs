@@ -12,8 +12,8 @@ async function openStory(page) {
   return errors;
 }
 
-// Part de bleu « marque » dans une capture d'écran (on analyse l'image, pas le tampon WebGL).
-async function bluePixelRatio(page, clip) {
+// Part des pixels qui diffèrent nettement du fond dans une capture d'écran (on analyse l'image, pas le tampon WebGL).
+async function drawnPixelRatio(page, clip) {
   const png = (await page.screenshot({ clip })).toString('base64');
   return page.evaluate(async (b64) => {
     const img = new Image();
@@ -24,9 +24,11 @@ async function bluePixelRatio(page, clip) {
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0);
     const d = ctx.getImageData(0, 0, c.width, c.height).data;
-    let blue = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 2] > 170 && d[i + 2] - d[i] > 60) blue++;
-    return blue / (d.length / 4);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    const [br, bgG, bb] = [1, 3, 5].map((k) => parseInt(bg.slice(k, k + 2), 16));
+    let drawn = 0;
+    for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - br) + Math.abs(d[i + 1] - bgG) + Math.abs(d[i + 2] - bb) > 90) drawn++;
+    return drawn / (d.length / 4);
   }, png);
 }
 
@@ -37,7 +39,7 @@ test('la 3D démarre sans erreur', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('le monogramme 3D est réellement dessiné', async ({ page }) => {
+test('le portrait 3D est réellement dessiné', async ({ page }) => {
   await openStory(page);
   await page.waitForTimeout(2500); // fin de l'introduction
   const vp = page.viewportSize();
@@ -45,7 +47,7 @@ test('le monogramme 3D est réellement dessiné', async ({ page }) => {
   const clip = mobile
     ? { x: 0, y: 80, width: vp.width, height: vp.height * 0.4 }
     : { x: vp.width * 0.55, y: 150, width: vp.width * 0.45, height: 600 };
-  expect(await bluePixelRatio(page, clip)).toBeGreaterThan(0.08);
+  expect(await drawnPixelRatio(page, clip)).toBeGreaterThan(0.15);
 });
 
 test('le défilement fait apparaître chaque scène', async ({ page }) => {

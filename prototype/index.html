@@ -133,7 +133,7 @@
   .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 14px; }
   .lead { font-size: 1.12rem; color: var(--muted); }
   .meta { color: var(--muted); font-size: .92rem; margin-top: 18px; }
-  .static-logo { display: block; width: min(320px, 70vw); margin: 0 0 24px; }
+  .static-logo { display: block; width: 180px; height: 180px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: #fff; border: 3px solid var(--accent); margin: 0 0 24px; }
   .notice { display: none; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
   .no-webgl .notice { display: block; }
 
@@ -293,7 +293,7 @@
     <div class="pin">
       <div class="panel">
         <p class="notice" role="status">Votre navigateur n'affiche pas la 3D : voici la version simplifiée du site, avec tout le contenu.</p>
-        <img class="static-logo" src="ak-monogram.svg" alt="Monogramme AK">
+        <img class="static-logo" src="/assets/images/sany.png" alt="Photo d'Aboubacar Sany KABORE" width="180" height="180">
         <span class="eyebrow hero-in">Développeur Full-Stack Sénior · Lead technique</span>
         <h1 id="t-accueil" class="split hero-title">Aboubacar Sany KABORE</h1>
         <p class="lead hero-in">Lead Développeur Full-Stack avec plus de 5 ans d'expérience, spécialisé dans la conception, la sécurisation et l'industrialisation de plateformes critiques (Java/Spring Boot, Angular) pour les fintechs, les entreprises privées, les institutions publiques et la CEDEAO</p>
@@ -491,8 +491,6 @@
 
 <script type="module">
   import * as THREE from 'three';
-  import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-  import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import Lenis from 'lenis';
@@ -541,16 +539,20 @@
 
     const world = new THREE.Group(); scene.add(world);
 
-    // Monogramme : géométrie réelle du fichier SVG, extrudée.
-    const svgText = await (await fetch('ak-monogram.svg')).text();
-    const shapes = new SVGLoader().parse(svgText).paths.flatMap((p) => SVGLoader.createShapes(p));
-    const logoGeo = new THREE.ExtrudeGeometry(shapes, { depth: 14, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.2, bevelSegments: 3, curveSegments: 4 });
-    const S = 0.058;
-    logoGeo.scale(S, -S, -S); // SVG : y vers le bas ; on retourne y et z pour garder l'orientation des faces
-    logoGeo.center();
-    logoGeo.computeVertexNormals();
-    const logoMat = new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.32, transparent: true });
-    const logo = new THREE.Mesh(logoGeo, logoMat);
+    // Portrait : photo ronde dans la scène, cadrée sur le visage, avec un anneau aux couleurs du site.
+    const R = 2.3;
+    const photoTex = await new THREE.TextureLoader().loadAsync('/assets/images/sany.png');
+    photoTex.colorSpace = THREE.SRGBColorSpace;
+    photoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const zoom = 0.82; // part de la largeur de la photo visible dans le cercle (image 447 × 559)
+    photoTex.repeat.set(zoom, zoom * 447 / 559);
+    photoTex.offset.set((1 - zoom) / 2, 0.29);
+    const photoGeo = new THREE.CircleGeometry(R, 96);
+    const logoMat = new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, toneMapped: false });
+    const ringGeo = new THREE.RingGeometry(R, R * 1.045, 96);
+    const ringMat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide });
+    const logo = new THREE.Group();
+    logo.add(new THREE.Mesh(photoGeo, logoMat), new THREE.Mesh(ringGeo, ringMat));
     world.add(logo);
 
     // Positions des particules pour chaque forme.
@@ -558,9 +560,14 @@
     const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
     const aA = new Float32Array(N * 3), aB = new Float32Array(N * 3), aC = new Float32Array(N * 3), aD = new Float32Array(N * 3), aR = new Float32Array(N);
 
-    const sampler = new MeshSurfaceSampler(logo).build();
+    // Forme A : un anneau de particules autour du portrait.
     const v = new THREE.Vector3();
-    for (let i = 0; i < N; i++) { sampler.sample(v); v.toArray(aA, i * 3); aR[i] = rnd(); }
+    for (let i = 0; i < N; i++) {
+      const a = rnd() * Math.PI * 2, halo = rnd() < 0.25;
+      const r = R * 1.22 + (halo ? Math.abs(gauss()) * 1.3 : gauss() * 0.2);
+      v.set(Math.cos(a) * r, Math.sin(a) * r, gauss() * (halo ? 0.6 : 0.2)).toArray(aA, i * 3);
+      aR[i] = rnd();
+    }
 
     const hubPos = HUBS.map((_, i) => {
       if (i === 0) return new THREE.Vector3(0, 0, 0);
@@ -667,8 +674,7 @@
       scene.background = new THREE.Color(c('--bg'));
       scene.fog.color.set(c('--bg'));
       U.uC1.value.set(c('--p1')); U.uC2.value.set(c('--p2'));
-      logoMat.color.set(c('--logo'));
-      logoMat.emissive.set(c('--logo')).multiplyScalar(light ? 0.05 : 0.18);
+      ringMat.color.set(c('--logo'));
       hubMat.color.set(c('--hub')); lineMat.color.set(c('--line')); pulseMat.color.set(light ? c('--accent') : '#ffffff');
       for (const m of [ptsMat, pulseMat]) { m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; }
       render(gsap.ticker.time);
@@ -698,8 +704,9 @@
       world.rotation.y = st.rotY + time * 0.06 * st.spin + mouse.x * 0.25;
       world.rotation.x = mouse.y * 0.15;
       logo.visible = st.logo > 0.01;
-      logoMat.opacity = st.logo * st.intro;
-      logo.rotation.y = Math.sin(time * 0.6) * 0.12;
+      logoMat.opacity = ringMat.opacity = st.logo * st.intro;
+      const wy = Math.atan2(Math.sin(world.rotation.y), Math.cos(world.rotation.y)); // angle ramené entre -π et π
+      logo.rotation.y = Math.sin(time * 0.6) * 0.12 - wy * 0.6; // le portrait reste presque face à la caméra
       logo.scale.setScalar(0.85 + 0.15 * st.intro);
 
       net.visible = st.net > 0.01;
@@ -879,9 +886,9 @@
       lenis.destroy();
       cleanups.forEach((f) => f());
       labelsLayer.replaceChildren();
-      [logoGeo, ptsGeo, hubGeo, lineGeo, pulseGeo].forEach((g) => g.dispose());
-      [logoMat, ptsMat, hubMat, lineMat, pulseMat].forEach((m) => m.dispose());
-      dotTex.dispose();
+      [photoGeo, ringGeo, ptsGeo, hubGeo, lineGeo, pulseGeo].forEach((g) => g.dispose());
+      [logoMat, ringMat, ptsMat, hubMat, lineMat, pulseMat].forEach((m) => m.dispose());
+      dotTex.dispose(); photoTex.dispose();
       renderer.dispose();
       html.classList.remove('anim');
     };
