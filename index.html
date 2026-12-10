@@ -26,46 +26,9 @@
   }
 }
 </script>
+<link rel="stylesheet" href="/assets/css/theme.css">
+<script src="/assets/js/theme.js" defer></script>
 <style>
-  /* ---------- Couleurs : toujours en variables ---------- */
-  :root {
-    --bg: #1c1e29;
-    --surface: rgba(38, 40, 54, 0.72);
-    --surface-solid: #262836;
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #eef0f6;
-    --muted: #a6a9b8;
-    --accent: #4d8dff;
-    --accent-text: #7aa8ff;
-    --btn: #2560ea;
-    --on-btn: #ffffff;
-    /* 3D */
-    --p1: #4d8dff;
-    --p2: #b9d0ff;
-    --line: #4d8dff;
-    --hub: #8fb6ff;
-    --logo: #4d8dff;
-    color-scheme: dark;
-  }
-  [data-theme='clair'] {
-    --bg: #f4f6fb;
-    --surface: rgba(255, 255, 255, 0.82);
-    --surface-solid: #ffffff;
-    --border: rgba(20, 30, 60, 0.1);
-    --text: #141826;
-    --muted: #4f5567;
-    --accent: #2f6bff;
-    --accent-text: #1f55d6;
-    --btn: #2560ea;
-    --on-btn: #ffffff;
-    --p1: #2f6bff;
-    --p2: #1f55d6;
-    --line: #2f6bff;
-    --hub: #1f55d6;
-    --logo: #2f6bff;
-    color-scheme: light;
-  }
-
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -153,7 +116,18 @@
   }
   .card .num { font-size: .85rem; color: var(--accent-text); font-weight: 700; letter-spacing: .1em; }
   .card li { padding: 10px 0; border-top: 1px solid var(--border); }
-  .card li strong { display: block; }
+  .card li strong, .card .plink { display: block; font-weight: 700; }
+  .card .plink { color: var(--text); text-decoration: none; width: fit-content; }
+  .card .plink::after { content: " →"; color: var(--accent-text); }
+  .card .plink:hover { color: var(--accent-text); text-decoration: underline; }
+  .card .compact { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .card .compact li { padding: 8px 0; }
+  .card .compact li span { font-size: .84rem; line-height: 1.35; }
+  @media (max-width: 860px) {
+    .card .compact li { padding: 10px 0; }
+    .card .compact li span { display: none; }
+  }
+  .all-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; font-weight: 600; color: var(--accent-text); }
   .card li span { color: var(--muted); font-size: .92rem; }
   .progress { display: none; }
 
@@ -246,10 +220,6 @@
     .anim .contact-form textarea { min-height: 60px; }
     .hub-label { font-size: .68rem; padding: 2px 8px; }
   }
-
-  /* ---------- Changement de mode ---------- */
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  .theme-fade, .theme-fade * { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
 
   /* Lenis */
   html.lenis, html.lenis body { height: auto; }
@@ -348,39 +318,42 @@
         <h2 id="t-realisations" class="split">Onze projets, quatre domaines</h2>
         <p class="lead">Des plateformes pour le Trésor, la Justice, l'identité nationale, la CEDEAO et la fintech.</p>
         <div class="progress" aria-hidden="true"><span class="pnum">01</span><span class="bar"><i></i></span><span>04</span></div>
+        <a class="all-link" href="/projets/">Voir le détail des 11 projets <span aria-hidden="true">→</span></a>
       </div>
       <div class="stage">
         <article class="card">
           <span class="num">01 · FINTECH &amp; BANQUE</span>
           <h3>Paiements et banque en ligne</h3>
           <ul>
-            <li><strong>SMPay — agrégateur de paiement</strong><span>APIs de paiement hétérogènes, moteur de réconciliation, événements Apache Kafka.</span></li>
-            <li><strong>e-BDT-BF — Banque du Trésor</strong><span>Microservices Spring Cloud, gestion des comptes, virements sécurisés.</span></li>
+            <li><a class="plink" href="/projets/smpay.html" style="view-transition-name: projet-smpay">SMPay — agrégateur de paiement</a><span>APIs de paiement hétérogènes, moteur de réconciliation, événements Apache Kafka.</span></li>
+            <li><a class="plink" href="/projets/e-bdt-bf.html" style="view-transition-name: projet-e-bdt-bf">e-BDT-BF — Banque du Trésor</a><span>Microservices Spring Cloud, gestion des comptes, virements sécurisés.</span></li>
           </ul>
         </article>
         <article class="card">
           <span class="num">02 · E-GOUVERNANCE</span>
           <h3>Plateformes de l'État</h3>
-          <ul>
-            <li><strong>ONI-BF</strong><span>Accès sécurisé à la base nationale d'identité.</span></li>
-            <li><strong>LANAYA · SIGASPE</strong><span>Téléprocédures du Trésor, gestion administrative et salariale des agents.</span></li>
-            <li><strong>Chaîne pénale — Ministère de la Justice</strong><span>Suivi centralisé des procédures et archivage sécurisé.</span></li>
-            <li><strong>ITIE-BF · RRSA (CEDEAO)</strong><span>Transparence du secteur extractif, stocks de la réserve alimentaire régionale.</span></li>
+          <ul class="compact">
+            <li><a class="plink" href="/projets/oni-bf.html" style="view-transition-name: projet-oni-bf">ONI-BF</a><span>Accès sécurisé à la base nationale d'identité.</span></li>
+            <li><a class="plink" href="/projets/lanaya.html" style="view-transition-name: projet-lanaya">LANAYA</a><span>Téléprocédures du Trésor Public.</span></li>
+            <li><a class="plink" href="/projets/sigaspe.html" style="view-transition-name: projet-sigaspe">SIGASPE</a><span>Gestion administrative et salariale des agents de l'État.</span></li>
+            <li><a class="plink" href="/projets/chaine-penale.html" style="view-transition-name: projet-chaine-penale">Chaîne pénale — Justice</a><span>Suivi centralisé des procédures, archivage sécurisé.</span></li>
+            <li><a class="plink" href="/projets/itie-bf.html" style="view-transition-name: projet-itie-bf">ITIE-BF</a><span>Transparence des flux financiers du secteur extractif.</span></li>
+            <li><a class="plink" href="/projets/rrsa-cedeao.html" style="view-transition-name: projet-rrsa-cedeao">RRSA — CEDEAO</a><span>Stocks de la réserve alimentaire régionale.</span></li>
           </ul>
         </article>
         <article class="card">
           <span class="num">03 · DATA &amp; BI</span>
           <h3>Collecte et pilotage</h3>
           <ul>
-            <li><strong>ZI-DATA — SOGEDI-CI</strong><span>Collecte géolocalisée, synchronisation offline/online, tableaux de bord.</span></li>
-            <li><strong>SIG-OQSF-BF</strong><span>Pilotage des indicateurs, comparateur et simulateur financiers, audit des accès.</span></li>
+            <li><a class="plink" href="/projets/zi-data.html" style="view-transition-name: projet-zi-data">ZI-DATA — SOGEDI-CI</a><span>Collecte géolocalisée, synchronisation offline/online, tableaux de bord.</span></li>
+            <li><a class="plink" href="/projets/sig-oqsf-bf.html" style="view-transition-name: projet-sig-oqsf-bf">SIG-OQSF-BF</a><span>Pilotage des indicateurs, comparateur et simulateur financiers, audit des accès.</span></li>
           </ul>
         </article>
         <article class="card">
           <span class="num">04 · WEB &amp; PROMOTION</span>
           <h3>Visibilité internationale</h3>
           <ul>
-            <li><strong>Portail CEPI-CI</strong><span>CMS sur mesure pour la promotion des investissements en Côte d'Ivoire.</span></li>
+            <li><a class="plink" href="/projets/cepi-ci.html" style="view-transition-name: projet-cepi-ci">Portail CEPI-CI</a><span>CMS sur mesure pour la promotion des investissements en Côte d'Ivoire.</span></li>
           </ul>
         </article>
       </div>
@@ -427,45 +400,21 @@
           <button class="btn btn-primary" type="submit">Envoyer</button>
           <p class="form-status" role="status"></p>
         </form>
-        <footer>© 2026 KABORE Aboubacar Sany · Ouagadougou · <a href="tel:+22654015687">+226 54 01 56 87</a></footer>
+        <footer>© 2026 KABORE Aboubacar Sany · Ouagadougou · <a href="tel:+22654015687">+226 54 01 56 87</a> · <a href="/projets/">Tous les projets</a></footer>
       </div>
     </div>
   </section>
 </main>
 
 <script>
-  /* Interface de base : fonctionne même sans la 3D (menu mobile, mode clair/sombre, formulaire). */
+  /* Interface de base : fonctionne même sans la 3D (menu mobile, formulaire). */
   (function () {
-    var d = document.documentElement;
-
     var menuBtn = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
     menuBtn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open);
     });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
-
-    var themeBtn = document.querySelector('.theme-btn');
-    themeBtn.addEventListener('click', function () {
-      var next = d.dataset.theme === 'clair' ? 'sombre' : 'clair';
-      var apply = function () {
-        d.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch (e) {}
-        window.dispatchEvent(new CustomEvent('themechange'));
-      };
-      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!document.startViewTransition || reduced) {
-        d.classList.add('theme-fade'); apply();
-        setTimeout(function () { d.classList.remove('theme-fade'); }, 500);
-        return;
-      }
-      var r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      document.startViewTransition(apply).ready.then(function () {
-        d.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
-          { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
-      });
-    });
 
     /* Envoi du formulaire sans quitter la page (FormSubmit, mode AJAX) ; sans JS, envoi classique. */
     var form = document.querySelector('.contact-form'), status = form.querySelector('.form-status');
@@ -811,10 +760,10 @@
     const bar = document.querySelector('#realisations .progress .bar i'), pnum = document.querySelector('#realisations .pnum');
     cards.forEach((c, i) => {
       const t0 = p + 0.3 + i * 0.5;
-      tl.fromTo(c, { xPercent: 110, opacity: 0, rotate: 4 }, { xPercent: 0, opacity: 1, rotate: 0, duration: 0.4, ease: 'power3.out' }, t0);
+      tl.fromTo(c, { xPercent: 110, autoAlpha: 0, rotate: 4 }, { xPercent: 0, autoAlpha: 1, rotate: 0, duration: 0.4, ease: 'power3.out' }, t0);
       tl.call(() => { pnum.textContent = '0' + (i + 1); }, null, t0 + 0.2);
       tl.to(bar, { scaleX: (i + 1) / cards.length, duration: 0.3 }, t0);
-      if (i < cards.length - 1) tl.to(c, { xPercent: -30, opacity: 0, scale: 0.92, duration: 0.4, ease: 'power2.in' }, t0 + 0.5);
+      if (i < cards.length - 1) tl.to(c, { xPercent: -30, autoAlpha: 0, scale: 0.92, duration: 0.4, ease: 'power2.in' }, t0 + 0.5);
     });
     tl.to(st, { pts: 1, duration: 0.4 }, p + 2.6);
     leave('realisations', p + 2.2);

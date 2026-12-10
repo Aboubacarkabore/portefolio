@@ -8,7 +8,8 @@
     "dev": "npx -y live-server",
     "test": "playwright test",
     "serve": "python3 -m http.server 8765 --bind 127.0.0.1",
-    "vendor": "mkdir -p vendor/three vendor/gsap && cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js vendor/three/ && cp node_modules/gsap/index.js node_modules/gsap/gsap-core.js node_modules/gsap/CSSPlugin.js node_modules/gsap/ScrollTrigger.js node_modules/gsap/Observer.js vendor/gsap/ && cp node_modules/lenis/dist/lenis.mjs vendor/"
+    "vendor": "mkdir -p vendor/three vendor/gsap && cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js vendor/three/ && cp node_modules/gsap/index.js node_modules/gsap/gsap-core.js node_modules/gsap/CSSPlugin.js node_modules/gsap/ScrollTrigger.js node_modules/gsap/Observer.js vendor/gsap/ && cp node_modules/lenis/dist/lenis.mjs vendor/",
+    "projets": "node scripts/build-projets.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
