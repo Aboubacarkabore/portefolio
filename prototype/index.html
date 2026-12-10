@@ -92,12 +92,6 @@
     padding: 14px clamp(16px, 4vw, 48px);
     background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
   }
-  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 700; }
-  .brand img { width: 40px; height: auto; }
-  .brand .avatar {
-    width: 44px; height: 44px; border-radius: 50%; flex: none;
-    background: #fff url(/assets/images/sany.png) 50% 12% / 135% auto no-repeat; border: 2px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-  }
   .nav { margin-left: auto; display: flex; gap: 4px; }
   .nav a {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
@@ -267,7 +261,6 @@
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="site-header">
-  <a class="brand" href="#accueil" data-nav="accueil"><img src="ak-monogram.svg" alt="" width="40" height="25"><span class="avatar" role="img" aria-label="Photo d'Aboubacar Sany KABORE"></span></a>
   <button class="icon-btn menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
