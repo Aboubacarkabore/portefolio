@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { DOMAINES, PROJETS } from '../data/projets.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://portefolio-aboubacrs-projects.vercel.app';
+const SITE = 'https://portefolio-xi.vercel.app';
 const NOM = 'KABORE Aboubacar Sany';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

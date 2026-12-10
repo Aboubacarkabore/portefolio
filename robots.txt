@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portefolio-aboubacrs-projects.vercel.app/sitemap.xml
+Sitemap: https://portefolio-xi.vercel.app/sitemap.xml
