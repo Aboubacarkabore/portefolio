@@ -127,7 +127,7 @@
   .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 14px; }
   .lead { font-size: 1.12rem; color: var(--muted); }
   .meta { color: var(--muted); font-size: .92rem; margin-top: 18px; }
-  .static-logo { display: block; width: 180px; height: 180px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: #fff; border: 3px solid var(--accent); margin: 0 0 24px; }
+  .static-logo { display: block; width: min(280px, 70vw); height: auto; border-radius: 18px; border: 3px solid var(--accent); margin: 0 0 24px; }
   .notice { display: none; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
   .no-webgl .notice { display: block; }
 
@@ -286,7 +286,7 @@
     <div class="pin">
       <div class="panel">
         <p class="notice" role="status">Votre navigateur n'affiche pas la 3D : voici la version simplifiée du site, avec tout le contenu.</p>
-        <img class="static-logo" src="/assets/images/sany.png" alt="Photo de KABORE Aboubacar Sany" width="180" height="180">
+        <img class="static-logo" src="/assets/images/bouba.jpeg" alt="Photo de KABORE Aboubacar Sany" width="280" height="300">
         <h1 id="t-accueil" class="split hero-title">KABORE Aboubacar Sany</h1>
         <p class="lead hero-in">Lead Développeur Full-Stack avec plus de 5 ans d'expérience, spécialisé dans la conception, la sécurisation et l'industrialisation de plateformes critiques (Java/Spring Boot, Angular) pour les fintechs, les entreprises privées, les institutions publiques et la CEDEAO</p>
         <div class="actions hero-in">
@@ -531,20 +531,28 @@
 
     const world = new THREE.Group(); scene.add(world);
 
-    // Portrait : photo ronde dans la scène, cadrée sur le visage, avec un anneau aux couleurs du site.
-    const R = 2.3;
-    const photoTex = await new THREE.TextureLoader().loadAsync('/assets/images/sany.png');
+    // Portrait : la photo entière dans un cadre aux coins arrondis, avec un liseré aux couleurs du site.
+    const H = 6.2, W = H * 1125 / 1206; // proportions de bouba.jpeg (1125 × 1206)
+    const roundRect = (w, h, r) => {
+      const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
+      sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+      sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+      return sh;
+    };
+    const photoTex = await new THREE.TextureLoader().loadAsync('/assets/images/bouba.jpeg');
     photoTex.colorSpace = THREE.SRGBColorSpace;
     photoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const zoom = 0.82; // part de la largeur de la photo visible dans le cercle (image 447 × 559)
-    photoTex.repeat.set(zoom, zoom * 447 / 559);
-    photoTex.offset.set((1 - zoom) / 2, 0.29);
-    const photoGeo = new THREE.CircleGeometry(R, 96);
+    const photoGeo = new THREE.ShapeGeometry(roundRect(W, H, 0.3), 12);
+    const uv = photoGeo.attributes.uv, pos = photoGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / W + 0.5, pos.getY(i) / H + 0.5);
     const logoMat = new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, toneMapped: false });
-    const ringGeo = new THREE.RingGeometry(R, R * 1.045, 96);
-    const ringMat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide });
+    const ringGeo = new THREE.ShapeGeometry(roundRect(W + 0.16, H + 0.16, 0.38), 12);
+    const ringMat = new THREE.MeshBasicMaterial({ transparent: true });
+    const frame = new THREE.Mesh(ringGeo, ringMat); frame.position.z = -0.02;
     const logo = new THREE.Group();
-    logo.add(new THREE.Mesh(photoGeo, logoMat), new THREE.Mesh(ringGeo, ringMat));
+    logo.add(frame, new THREE.Mesh(photoGeo, logoMat));
     world.add(logo);
 
     // Positions des particules pour chaque forme.
@@ -552,12 +560,17 @@
     const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
     const aA = new Float32Array(N * 3), aB = new Float32Array(N * 3), aC = new Float32Array(N * 3), aD = new Float32Array(N * 3), aR = new Float32Array(N);
 
-    // Forme A : un anneau de particules autour du portrait.
+    // Forme A : un halo de particules qui suit le contour du cadre.
     const v = new THREE.Vector3();
+    const hw = W / 2 + 0.45, hh = H / 2 + 0.45, per = 4 * (hw + hh);
     for (let i = 0; i < N; i++) {
-      const a = rnd() * Math.PI * 2, halo = rnd() < 0.25;
-      const r = R * 1.22 + (halo ? Math.abs(gauss()) * 1.3 : gauss() * 0.2);
-      v.set(Math.cos(a) * r, Math.sin(a) * r, gauss() * (halo ? 0.6 : 0.2)).toArray(aA, i * 3);
+      let d = rnd() * per, x, y, nx, ny;
+      if (d < 2 * hw) { x = -hw + d; y = hh; nx = 0; ny = 1; }
+      else if ((d -= 2 * hw) < 2 * hh) { x = hw; y = hh - d; nx = 1; ny = 0; }
+      else if ((d -= 2 * hh) < 2 * hw) { x = hw - d; y = -hh; nx = 0; ny = -1; }
+      else { d -= 2 * hw; x = -hw; y = -hh + d; nx = -1; ny = 0; }
+      const out = rnd() < 0.25 ? Math.abs(gauss()) * 1.1 : gauss() * 0.15;
+      v.set(x + nx * out, y + ny * out, gauss() * 0.25).toArray(aA, i * 3);
       aR[i] = rnd();
     }
 
@@ -698,7 +711,7 @@
       logo.visible = st.logo > 0.01;
       logoMat.opacity = ringMat.opacity = st.logo * st.intro;
       const wy = Math.atan2(Math.sin(world.rotation.y), Math.cos(world.rotation.y)); // angle ramené entre -π et π
-      logo.rotation.y = Math.sin(time * 0.6) * 0.12 - wy * 0.6; // le portrait reste presque face à la caméra
+      logo.rotation.y = Math.sin(time * 0.6) * 0.06 - wy; // le portrait reste face à la caméra, avec un léger balancement
       logo.scale.setScalar(0.85 + 0.15 * st.intro);
 
       net.visible = st.net > 0.01;
