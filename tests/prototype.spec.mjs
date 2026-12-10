@@ -4,11 +4,20 @@ const URL = '/prototype/';
 const SCENES = ['parcours', 'architecture', 'realisations', 'methode', 'contact'];
 
 async function openStory(page) {
-  const errors = [];
+  const errors = [], logs = [], pending = new Map();
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { logs.push(`${m.type()}: ${m.text()}`); if (m.type() === 'error') errors.push(m.text()); });
+  page.on('request', (r) => pending.set(r, r.url()));
+  page.on('requestfinished', (r) => pending.delete(r));
+  page.on('requestfailed', (r) => { logs.push(`échec ${r.url()} ${r.failure()?.errorText}`); pending.delete(r); });
   await page.goto(URL);
-  await page.waitForFunction(() => window.__story?.ready, null, { timeout: 15_000 });
+  try {
+    await page.waitForFunction(() => window.__story?.ready, null, { timeout: 15_000 });
+  } catch (err) {
+    // Blocage rare et non reproduit : on note l'état pour pouvoir l'expliquer la prochaine fois.
+    const cls = await page.evaluate(() => document.documentElement.className).catch(() => '?');
+    throw new Error(`La 3D n'a pas démarré. Classes : ${cls}\nRequêtes en attente : ${JSON.stringify([...pending.values()])}\nConsole : ${JSON.stringify(logs)}`, { cause: err });
+  }
   return errors;
 }
 
