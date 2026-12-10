@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// Tests du prototype immersif, dans le vrai Chrome installé (ordinateur + mobile).
+// Tests de l'accueil immersif, dans le vrai Chrome installé (ordinateur + mobile).
 export default defineConfig({
   testDir: 'tests',
   timeout: 60_000,
@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'python3 -m http.server 8765 --bind 127.0.0.1',
-    url: 'http://127.0.0.1:8765/prototype/',
+    url: 'http://127.0.0.1:8765/',
     reuseExistingServer: true,
   },
 });

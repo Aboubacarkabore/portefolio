@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const URL = '/prototype/';
+const URL = '/';
 const SCENES = ['parcours', 'architecture', 'realisations', 'methode', 'contact'];
 
 async function openStory(page) {

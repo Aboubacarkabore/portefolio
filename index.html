@@ -1,1216 +1,911 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KABORE Aboubacar Sany · Développeur Full-Stack Sénior</title>
+<meta name="description" content="Développeur Full-Stack Sénior et Lead technique à Ouagadougou : microservices Java/Spring, Angular, Kafka, sécurité Keycloak/OWASP, pour des plateformes critiques de l'État burkinabè, de la CEDEAO et de la fintech.">
+<link rel="icon" href="/assets/images/ak-monogram.svg" type="image/svg+xml">
+<script>
+  /* Mode clair/sombre et version simplifiée appliqués avant le premier affichage (pas de flash). */
+  (function () {
+    var d = document.documentElement, t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'clair' && t !== 'sombre') t = matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre';
+    d.setAttribute('data-theme', t);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static\b/.test(location.search)) d.classList.add('static');
+  })();
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/three.module.js",
+    "gsap": "/vendor/gsap/index.js",
+    "gsap/ScrollTrigger": "/vendor/gsap/ScrollTrigger.js",
+    "lenis": "/vendor/lenis.mjs"
+  }
+}
+</script>
+<style>
+  /* ---------- Couleurs : toujours en variables ---------- */
+  :root {
+    --bg: #1c1e29;
+    --surface: rgba(38, 40, 54, 0.72);
+    --surface-solid: #262836;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #eef0f6;
+    --muted: #a6a9b8;
+    --accent: #4d8dff;
+    --accent-text: #7aa8ff;
+    --btn: #2560ea;
+    --on-btn: #ffffff;
+    /* 3D */
+    --p1: #4d8dff;
+    --p2: #b9d0ff;
+    --line: #4d8dff;
+    --hub: #8fb6ff;
+    --logo: #4d8dff;
+    color-scheme: dark;
+  }
+  [data-theme='clair'] {
+    --bg: #f4f6fb;
+    --surface: rgba(255, 255, 255, 0.82);
+    --surface-solid: #ffffff;
+    --border: rgba(20, 30, 60, 0.1);
+    --text: #141826;
+    --muted: #4f5567;
+    --accent: #2f6bff;
+    --accent-text: #1f55d6;
+    --btn: #2560ea;
+    --on-btn: #ffffff;
+    --p1: #2f6bff;
+    --p2: #1f55d6;
+    --line: #2f6bff;
+    --hub: #1f55d6;
+    --logo: #2f6bff;
+    color-scheme: light;
+  }
 
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Aboubacar Sany Kaboré - Senior Software Engineer | Tech Lead Full-Stack</title>
-    <meta name="robots" content="index, follow" />
-    <meta name="description"
-        content="Senior Software Engineer et Lead Full-Stack avec plus de 4 ans d'expérience en conception et sécurisation de plateformes Web et Mobile à forte criticité. Expert Spring Boot, Angular, Flutter. Basé à Ouagadougou, Burkina Faso.">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="assets/images/favicon.ico" />
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  a { color: var(--accent-text); }
+  h1, h2, h3 { line-height: 1.12; margin: 0 0 .5em; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
+  h2 { font-size: clamp(1.9rem, 3.8vw, 3.1rem); }
+  h3 { font-size: 1.15rem; }
+  p { margin: 0 0 1em; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--btn); color: var(--on-btn); padding: 10px 14px; border-radius: 8px; }
+  .skip:focus { top: 12px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
-    <!-- Minify Version -->
-    <link rel="stylesheet" href="assets/css/vendor/vendor.min.css">
-    <link rel="stylesheet" href="assets/css/plugins/plugins.min.css">
-    <link rel="stylesheet" href="assets/css/style.min.css">
-    <link rel="stylesheet" href="assets/css/modern-enhance.css">
+  /* ---------- En-tête ---------- */
+  .site-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; align-items: center; gap: 24px;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+  }
+  .nav { margin-left: auto; display: flex; gap: 4px; }
+  .nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    color: var(--muted); text-decoration: none; font-size: .95rem; transition: color .2s, background .2s;
+  }
+  .nav a:hover { color: var(--text); }
+  .nav a.active { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .theme-btn .sun { display: none; }
+  [data-theme='clair'] .theme-btn .sun { display: block; }
+  [data-theme='clair'] .theme-btn .moon { display: none; }
+  .menu-btn { display: none; }
 
+  /* ---------- Boutons ---------- */
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px;
+    border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-size: 1rem;
+  }
+  .btn-primary { background: var(--btn); color: var(--on-btn); }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  /* ---------- Contenu : version de base (sans animation) ---------- */
+  .scene { position: relative; z-index: 1; padding: 110px clamp(16px, 6vw, 96px) 60px; }
+  .pin { display: flex; align-items: center; gap: 4vw; }
+  .panel { max-width: 560px; }
+  .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 14px; }
+  .lead { font-size: 1.12rem; color: var(--muted); }
+  .meta { color: var(--muted); font-size: .92rem; margin-top: 18px; }
+  .static-logo { display: block; width: min(280px, 70vw); height: auto; border-radius: 18px; margin: 0 0 24px; }
+  .notice { display: none; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
+  .no-webgl .notice { display: block; }
+
+  .steps { display: grid; gap: 0; margin: 18px 0; }
+  .step { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); line-height: 1.45; }
+  .step .year { font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .step strong { display: block; }
+  .step span { color: var(--muted); font-size: .95rem; }
+  .counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .counter b { display: block; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .counter span { font-size: .85rem; color: var(--muted); line-height: 1.35; display: block; margin-top: 4px; }
+  .edu { margin-top: 16px; }
+  .edu { font-size: .9rem; color: var(--muted); }
+
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .chip { padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); backdrop-filter: blur(10px); }
+  .chip strong { display: block; font-size: .95rem; }
+  .chip span { font-size: .85rem; color: var(--muted); }
+
+  .stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; flex: 1; }
+  .card {
+    padding: 28px; border: 1px solid var(--border); border-radius: 22px;
+    background: var(--surface); backdrop-filter: blur(16px);
+  }
+  .card .num { font-size: .85rem; color: var(--accent-text); font-weight: 700; letter-spacing: .1em; }
+  .card li { padding: 10px 0; border-top: 1px solid var(--border); }
+  .card li strong { display: block; }
+  .card li span { color: var(--muted); font-size: .92rem; }
+  .progress { display: none; }
+
+  .pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+  .pillar { padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); backdrop-filter: blur(10px); }
+  .pillar strong { display: block; margin-bottom: 4px; }
+  .pillar span { color: var(--muted); font-size: .92rem; }
+
+  form.contact-form { display: grid; gap: 10px; margin-top: 22px; max-width: 520px; }
+  .contact-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .contact-form label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+  .contact-form input, .contact-form textarea {
+    font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 14px; min-height: 46px;
+  }
+  .contact-form textarea { min-height: 84px; resize: vertical; }
+  .contact-form .btn { justify-self: start; }
+  .form-status { min-height: 1.4em; font-size: .92rem; color: var(--muted); margin: 0; }
+  footer { margin-top: 28px; font-size: .85rem; color: var(--muted); }
+
+  #scene-canvas, #labels, .scroll-hint { display: none; }
+
+  /* ---------- Version immersive (ajoutée par le script 3D quand tout est prêt) ---------- */
+  .anim #scene-canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .anim .static-logo { display: none; }
+  .anim .scene { padding: 0; height: var(--h, 200vh); }
+  .anim .pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 90px clamp(16px, 6vw, 96px) 40px; overflow: hidden; }
+  .anim .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+  .anim .split .w > span { display: inline-block; will-change: transform; }
+
+  .anim #labels { display: block; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+  .hub-label {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: .78rem; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    translate: -50% -170%;
+  }
+
+  .anim .scroll-hint {
+    display: flex; position: absolute; left: 50%; bottom: 26px; translate: -50% 0; gap: 8px; align-items: center;
+    font-size: .8rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .scroll-hint i { width: 1px; height: 34px; background: linear-gradient(var(--accent), transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  .anim #realisations .pin { justify-content: space-between; }
+  .anim .stage { display: block; position: relative; flex: 0 1 520px; height: min(440px, 62vh); }
+  .anim .card { position: absolute; inset: 0 0 auto 0; max-height: 100%; overflow: auto; }
+  .anim .progress { display: flex; gap: 8px; align-items: center; margin-top: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .progress .bar { width: 120px; height: 2px; background: var(--border); position: relative; overflow: hidden; }
+  .progress .bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(.25); }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 860px) {
+    .nav {
+      display: none; position: absolute; top: 72px; right: 12px; flex-direction: column; padding: 8px;
+      background: var(--surface-solid); border: 1px solid var(--border); border-radius: 16px; min-width: 200px;
+    }
+    .nav.open { display: flex; }
+    .menu-btn { display: grid; margin-left: auto; }
+    .pin { flex-direction: column; align-items: stretch; }
+    .counters { grid-template-columns: repeat(2, 1fr); }
+    .chips, .pillars { grid-template-columns: 1fr 1fr; }
+    .contact-form .row { grid-template-columns: 1fr; }
+
+    .anim .pin { justify-content: flex-end; padding: 80px 16px 24px; }
+    .anim .panel {
+      max-width: none; padding: 20px; border-radius: 20px; background: var(--surface);
+      border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .anim #accueil .panel { background: none; border: 0; backdrop-filter: none; padding: 0 4px; }
+    .anim h1 { font-size: 2.3rem; }
+    .anim h2 { font-size: 1.6rem; }
+    .anim .lead { font-size: 1rem; }
+    .anim .step { grid-template-columns: 82px 1fr; padding: 6px 0; }
+    .anim .step > div > span, .anim .chip span, .anim .edu, .anim #contact form { display: none; }
+    .anim .counters { margin-top: 8px; gap: 8px; }
+    .anim .counter b { font-size: 1.5rem; }
+    .anim .counter span { font-size: .75rem; line-height: 1.3; display: block; }
+    .anim .steps { margin: 12px 0; gap: 4px; }
+    .anim .chip { padding: 8px 10px; }
+    .anim .chips { gap: 6px; margin-top: 12px; }
+    .anim .stage { flex: none; height: 48vh; }
+    .anim #realisations .pin { justify-content: flex-end; }
+    .anim #realisations .panel { padding: 0 4px; background: none; border: 0; backdrop-filter: none; }
+    .anim .pillar { padding: 10px 12px; }
+    .anim .pillar span { font-size: .8rem; }
+    .anim .scroll-hint { display: none; }
+    .anim #contact .lead, .anim #methode .lead { display: none; }
+    .anim form.contact-form { margin-top: 12px; }
+    .anim .contact-form textarea { min-height: 60px; }
+    .hub-label { font-size: .68rem; padding: 2px 8px; }
+  }
+
+  /* ---------- Changement de mode ---------- */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  .theme-fade, .theme-fade * { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
+
+  /* Lenis */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+</style>
 </head>
-
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 
-    <main class="main-wrapper">
-        <!-- .....:::::: Start Header Section :::::.... -->
-        <header class="header-section sticky-header d-none d-lg-block">
-            <div class="header-wrapper">
-                <div class="container">
-                    <div class="row justify-content-between align-items-center">
-                        <div class="col">
-                            <!-- <a href="index.html" class="header-logo">
-                                <img src="assets/images/logo/logo.png" alt="ASK">
-                            </a> -->
-                        </div>
-                        <div class="col-auto">
-                            <ul class="header-nav">
-                                <li><a href="#hero">Accueil</a></li>
-                                <li><a href="#services">Services</a></li>
-                                <li><a href="#competences">Compétences</a></li>
-                                <li><a href="#projets">Projets</a></li>
-                                <li><a href="#experience">Expérience</a></li>
-                                <li><a href="#contact">Contact</a></li>
-                                <li><a href="assets/images/Curriculum_Vitae.pdf" target="_blank">Mon CV</a></li>
-                            </ul>
-                        </div>
-                        <div class="col">
-                            <div class="header-btn-link text-end">
-                                <a href="#contact" class="btn btn-sm btn-outline-one icon-space-left">Me Contacter <i
-                                        class="icofont-double-right"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-        <!-- .....:::::: End Header Section :::::.... -->
+<header class="site-header">
+  <button class="icon-btn menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav class="nav" id="nav" aria-label="Navigation principale">
+    <a href="#parcours" data-nav="parcours">Parcours</a>
+    <a href="#architecture" data-nav="architecture">Compétences</a>
+    <a href="#realisations" data-nav="realisations">Réalisations</a>
+    <a href="#methode" data-nav="methode">Méthode</a>
+    <a href="#contact" data-nav="contact">Contact</a>
+  </nav>
+  <button class="icon-btn theme-btn" type="button" aria-label="Changer de mode (clair ou sombre)">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
 
-        <!-- .....:::::: Start Mobile Header Section :::::.... -->
-        <div class="mobile-header d-block d-lg-none">
-            <div class="container">
-                <div class="row align-items-center justify-content-between">
-                    <div class="col">
-                        <div class="mobile-logo">
-                            <a href="index.html"><img src="assets/images/logo/logo.png" alt="ASK"></a>
-                        </div>
-                    </div>
-                    <div class="col">
-                        <div class="mobile-action-link text-end">
-                            <a href="#mobile-menu-offcanvas" class="offcanvas-toggle offside-menu"><i
-                                    class="icofont-navigation-menu"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<canvas id="scene-canvas" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="contenu">
+  <!-- 1. Accueil -->
+  <section class="scene" id="accueil" aria-labelledby="t-accueil">
+    <div class="pin">
+      <div class="panel">
+        <p class="notice" role="status">Votre navigateur n'affiche pas la 3D : voici la version simplifiée du site, avec tout le contenu.</p>
+        <img class="static-logo" src="/assets/images/bouba.jpeg" alt="Photo de KABORE Aboubacar Sany" width="280" height="300">
+        <h1 id="t-accueil" class="split hero-title">KABORE Aboubacar Sany</h1>
+        <p class="lead hero-in">Lead Développeur Full-Stack avec plus de 5 ans d'expérience, spécialisé dans la conception, la sécurisation et l'industrialisation de plateformes critiques (Java/Spring Boot, Angular) pour les fintechs, les entreprises privées, les institutions publiques et la CEDEAO</p>
+        <div class="actions hero-in">
+          <a class="btn btn-primary" href="#contact" data-nav="contact">Me contacter</a>
+          <a class="btn btn-ghost" href="/assets/images/Curriculum_Vitae.pdf" download>Télécharger le CV</a>
         </div>
+        <p class="meta hero-in">Ouagadougou, Burkina Faso · Français, anglais courant</p>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><i></i>Défiler</div>
+  </section>
 
-        <!--  Start Offcanvas Mobile Menu Section -->
-        <div id="mobile-menu-offcanvas" class="offcanvas offcanvas-rightside offcanvas-mobile-menu-section">
-            <div class="offcanvas-header text-end">
-                <button class="offcanvas-close"><i class="icofont-close-line"></i></button>
-            </div>
-            <div class="offcanvas-mobile-menu-wrapper">
-                <div class="mobile-menu-bottom">
-                    <div class="offcanvas-menu">
-                        <ul>
-                            <li><a href="#hero"><span>Accueil</span></a></li>
-                            <li><a href="#services"><span>Services</span></a></li>
-                            <li><a href="#competences"><span>Compétences</span></a></li>
-                            <li><a href="#projets"><span>Projets</span></a></li>
-                            <li><a href="#experience"><span>Expérience</span></a></li>
-                            <li><a href="#contact"><span>Contact</span></a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+  <!-- 2. Parcours -->
+  <section class="scene" id="parcours" aria-labelledby="t-parcours">
+    <div class="pin">
+      <div class="panel">
+        <span class="eyebrow">01 — Parcours</span>
+        <h2 id="t-parcours" class="split">Cinq ans sur des plateformes nationales</h2>
+        <ol class="steps">
+          <li class="step"><span class="year">2021–22</span><div><strong>Anptic · Développeur web (stage)</strong><span>Application PHP/Laravel et APIs REST, projet de fin d'études.</span></div></li>
+          <li class="step"><span class="year">2022</span><div><strong>Switch Maker · Stage pré-embauche</strong><span>Applications métiers complètes : Spring Boot, Angular, Flutter.</span></div></li>
+          <li class="step"><span class="year">2023–25</span><div><strong>Switch Maker · Développeur Full-Stack</strong><span>Microservices, fintech, données critiques, CI/CD Docker et Kafka.</span></div></li>
+          <li class="step"><span class="year">2026</span><div><strong>Switch Maker · Lead Développeur Full-Stack</strong><span>Architecture, revues de code, encadrement des équipes.</span></div></li>
+        </ol>
+        <div class="counters">
+          <div class="counter"><b data-count="5">5</b><span>ans d'expérience</span></div>
+          <div class="counter"><b data-count="11">11</b><span>projets majeurs</span></div>
+          <div class="counter"><b data-count="30" data-suffix="+">30+</b><span>ingénieurs et cadres formés</span></div>
+          <div class="counter"><b data-count="2">2</b><span>pays : Burkina Faso, Côte d'Ivoire</span></div>
         </div>
-        <!-- Offcanvas Overlay -->
-        <div class="offcanvas-overlay"></div>
+        <p class="edu">Master Management des Systèmes d'Information (2024–2026) · Licence Génie Informatique — Université Aube Nouvelle</p>
+      </div>
+    </div>
+  </section>
 
-        <!-- ...::: Start Hero Section :::... -->
-        <div id="hero" class="hero-section section-dark-blue-bg">
-            <div class="hero-wrapper">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xxl-7">
-                            <div class="hero-content">
-                                <h3 class="title-big" data-reveal>Bonjour, je suis</h3>
-                                <h2 class="title-large" data-reveal data-reveal-delay="100">Aboubacar Sany <span
-                                        class="shape-mark">Kaboré</span></h2>
-                                <div class="hero-typing-wrap" data-reveal data-reveal-delay="200">
-                                    <span class="hero-typing-prefix">Actuellement :</span>
-                                    <span class="hero-typing-text" id="hero-typing-text"></span><span
-                                        class="hero-typing-cursor"></span>
-                                </div>
-                                <p class="hero-subtitle" data-reveal data-reveal-delay="250">Expert en architectures
-                                    backend Spring Boot, applications web Angular et solutions mobiles Flutter, avec
-                                    une solide expérience dans les systèmes fintech, e-gouvernement et plateformes
-                                    institutionnelles.</p>
+  <!-- 3. Compétences / architecture -->
+  <section class="scene" id="architecture" aria-labelledby="t-architecture">
+    <div class="pin">
+      <div class="panel">
+        <span class="eyebrow">02 — Compétences</span>
+        <h2 id="t-architecture" class="split">Je pense en systèmes, pas en écrans</h2>
+        <p class="lead">Chaque nœud est un domaine que je maîtrise. Les impulsions qui circulent sont des événements, comme dans les architectures Kafka que je conçois.</p>
+        <ul class="chips">
+          <li class="chip"><strong>Backend</strong><span>Java 17, Spring Boot, Spring Cloud, Eureka, JPA/Hibernate</span></li>
+          <li class="chip"><strong>Sécurité</strong><span>Keycloak, Spring Security, OWASP</span></li>
+          <li class="chip"><strong>Événementiel</strong><span>Apache Kafka, ZooKeeper, RabbitMQ</span></li>
+          <li class="chip"><strong>Données</strong><span>PostgreSQL, MySQL, MongoDB, Redis, MinIO</span></li>
+          <li class="chip"><strong>DevOps</strong><span>Docker, Kubernetes, Jenkins, Maven, CI/CD</span></li>
+          <li class="chip"><strong>Front &amp; mobile</strong><span>Angular, TypeScript, React, Flutter</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-                                <div data-reveal data-reveal-delay="300">
-                                    <a href="#projets" class="btn btn-xl btn-outline-one icon-space-left">Voir mes
-                                        Projets
-                                        <i class="icofont-double-right"></i></a>
-                                    <a href="assets/images/Curriculum_Vitae.pdf" target="_blank"
-                                        class="btn btn-xl btn-outline-one icon-space-left ms-md-3 mt-3 mt-md-0">Télécharger
-                                        mon CV <i class="icofont-download"></i></a>
-                                </div>
+  <!-- 4. Réalisations -->
+  <section class="scene" id="realisations" aria-labelledby="t-realisations">
+    <div class="pin">
+      <div class="panel">
+        <span class="eyebrow">03 — Réalisations</span>
+        <h2 id="t-realisations" class="split">Onze projets, quatre domaines</h2>
+        <p class="lead">Des plateformes pour le Trésor, la Justice, l'identité nationale, la CEDEAO et la fintech.</p>
+        <div class="progress" aria-hidden="true"><span class="pnum">01</span><span class="bar"><i></i></span><span>04</span></div>
+      </div>
+      <div class="stage">
+        <article class="card">
+          <span class="num">01 · FINTECH &amp; BANQUE</span>
+          <h3>Paiements et banque en ligne</h3>
+          <ul>
+            <li><strong>SMPay — agrégateur de paiement</strong><span>APIs de paiement hétérogènes, moteur de réconciliation, événements Apache Kafka.</span></li>
+            <li><strong>e-BDT-BF — Banque du Trésor</strong><span>Microservices Spring Cloud, gestion des comptes, virements sécurisés.</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="num">02 · E-GOUVERNANCE</span>
+          <h3>Plateformes de l'État</h3>
+          <ul>
+            <li><strong>ONI-BF</strong><span>Accès sécurisé à la base nationale d'identité.</span></li>
+            <li><strong>LANAYA · SIGASPE</strong><span>Téléprocédures du Trésor, gestion administrative et salariale des agents.</span></li>
+            <li><strong>Chaîne pénale — Ministère de la Justice</strong><span>Suivi centralisé des procédures et archivage sécurisé.</span></li>
+            <li><strong>ITIE-BF · RRSA (CEDEAO)</strong><span>Transparence du secteur extractif, stocks de la réserve alimentaire régionale.</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="num">03 · DATA &amp; BI</span>
+          <h3>Collecte et pilotage</h3>
+          <ul>
+            <li><strong>ZI-DATA — SOGEDI-CI</strong><span>Collecte géolocalisée, synchronisation offline/online, tableaux de bord.</span></li>
+            <li><strong>SIG-OQSF-BF</strong><span>Pilotage des indicateurs, comparateur et simulateur financiers, audit des accès.</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="num">04 · WEB &amp; PROMOTION</span>
+          <h3>Visibilité internationale</h3>
+          <ul>
+            <li><strong>Portail CEPI-CI</strong><span>CMS sur mesure pour la promotion des investissements en Côte d'Ivoire.</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
 
-                                <div class="video-link">
-                                    <a class="wave-btn" href="https://www.linkedin.com/in/aboubacar-kabore-85463b244/"
-                                        target="_blank">
-                                        <div class="ripple"><i class="icofont-linkedin"></i></div>
-                                    </a>
-                                    <span class="video-text"> Mon LinkedIn</span>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="hero-shape hero-top-shape">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-                <div class="hero-shape hero-bottom-shape">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-                <div class="hero-portrait">
-                    <div class="image">
-                        <img class="img-fluid" src="assets/images/sany.png" alt="Aboubacar Sany Kaboré"
-                            style="max-height: 520px; width: auto; object-fit: cover; object-position: top;">
-
-                        <div class="image-half-round-shape"></div>
-                        <div class="social-link">
-                            <a href="https://www.linkedin.com/in/aboubacar-kabore-85463b244/" target="_blank"><i
-                                    class="icofont-linkedin"></i></a>
-                            <a href="mailto:boubaKabore50@gmail.com" target="_blank"><i
-                                    class="icofont-envelope"></i></a>
-                            <a href="tel:+22654015687" target="_blank"><i class="icofont-phone"></i></a>
-                            <a href="https://wa.me/225787139649" target="_blank"><i
-                                    class="icofont-whatsapp"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <!-- 5. Méthode -->
+  <section class="scene" id="methode" aria-labelledby="t-methode">
+    <div class="pin">
+      <div class="panel">
+        <span class="eyebrow">04 — Méthode</span>
+        <h2 id="t-methode" class="split">La qualité est un réflexe, pas une étape</h2>
+        <div class="pillars">
+          <div class="pillar"><strong>Tests</strong><span>JUnit, Mockito, tests d'intégration</span></div>
+          <div class="pillar"><strong>Qualité</strong><span>SonarQube, revues de code, clean code</span></div>
+          <div class="pillar"><strong>Sécurité</strong><span>OWASP, Keycloak, Spring Security</span></div>
+          <div class="pillar"><strong>Livraison</strong><span>Docker, Jenkins, Kubernetes, CI/CD</span></div>
         </div>
-        <!-- ...::: End Hero Section :::... -->
+        <p class="lead">Agile/Scrum, UML et Merise, contrats d'API documentés — et plus de 30 ingénieurs et cadres du Trésor formés.</p>
+      </div>
+    </div>
+  </section>
 
-        <!-- ...::: Start Service Display Section :::... -->
-        <div id="services" class="service-display-section section-gap-tb-165 pos-relative">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="section-content" data-reveal>
-                            <span class="section-tag">Mes Services</span>
-                            <h2 class="section-title">Ce que je propose à mes clients.</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="service-display-wrapper">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="service-display-slider">
-                                <div class="swiper-container">
-                                    <div class="swiper-wrapper">
-                                        <!-- Service 1 : Backend -->
-                                        <div class="service-box-single-item swiper-slide">
-                                            <div class="inner-shape inner-shape-top-right"></div>
-                                            <div class="icon"><img src="assets/images/icon/service-icon-1.png"
-                                                    alt="Backend"></div>
-                                            <h4 class="title"><a href="#services">Développement Backend</a></h4>
-                                            <ul class="list-item">
-                                                <li>Java / Spring Boot</li>
-                                                <li>APIs RESTful & Microservices</li>
-                                                <li>Spring Security / Keycloak</li>
-                                                <li>PostgreSQL / MongoDB / MySQL</li>
-                                                <li>Apache Kafka / RabbitMQ</li>
-                                            </ul>
-                                            <div class="inner-shape inner-shape-bottom-right"></div>
-                                        </div>
-                                        <!-- Service 2 : Frontend -->
-                                        <div class="service-box-single-item swiper-slide">
-                                            <div class="inner-shape inner-shape-top-right"></div>
-                                            <div class="icon"><img src="assets/images/icon/service-icon-2.png"
-                                                    alt="Frontend"></div>
-                                            <h4 class="title"><a href="#services">Développement Frontend</a></h4>
-                                            <ul class="list-item">
-                                                <li>Angular / TypeScript</li>
-                                                <li>HTML5 / CSS3 / JavaScript</li>
-                                                <li>Interfaces Responsives</li>
-                                                <li>Intégration API</li>
-                                                <li>UX/UI Moderne</li>
-                                            </ul>
-                                            <div class="inner-shape inner-shape-bottom-right"></div>
-                                        </div>
-                                        <!-- Service 3 : Mobile -->
-                                        <div class="service-box-single-item swiper-slide">
-                                            <div class="inner-shape inner-shape-top-right"></div>
-                                            <div class="icon"><img src="assets/images/icon/service-icon-3.png"
-                                                    alt="Mobile"></div>
-                                            <h4 class="title"><a href="#services">Applications Mobiles & DevOps</a></h4>
-                                            <ul class="list-item">
-                                                <li>Flutter / Dart</li>
-                                                <li>Applications Cross-Platform</li>
-                                                <li>Docker / Kubernetes</li>
-                                                <li>Jenkins CI-CD</li>
-                                                <li>Méthodologie Agile / Scrum</li>
-                                            </ul>
-                                            <div class="inner-shape inner-shape-bottom-right"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="service-display-dots">
-                    <div class="swiper-pagination"></div>
-                </div>
-            </div>
+  <!-- 6. Contact -->
+  <section class="scene" id="contact" aria-labelledby="t-contact">
+    <div class="pin">
+      <div class="panel">
+        <span class="eyebrow">05 — Contact</span>
+        <h2 id="t-contact" class="split">Construisons votre prochaine plateforme</h2>
+        <p class="lead">Ouvert à un poste de Développeur Full-Stack ou de Lead technique.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:boubaKabore50@gmail.com">Écrire un email</a>
+          <a class="btn btn-ghost" href="https://wa.me/225787139649" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/aboubacar-kabore-85463b244/" target="_blank" rel="noopener">LinkedIn</a>
         </div>
-        <!-- ...::: End Service Display Section :::... -->
+        <form class="contact-form" action="https://formsubmit.co/boubaKabore50@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio">
+          <input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="row">
+            <label>Nom<input name="nom" required autocomplete="name"></label>
+            <label>Email<input name="email" type="email" required autocomplete="email"></label>
+          </div>
+          <label>Message<textarea name="message" required></textarea></label>
+          <button class="btn btn-primary" type="submit">Envoyer</button>
+          <p class="form-status" role="status"></p>
+        </form>
+        <footer>© 2026 KABORE Aboubacar Sany · Ouagadougou · <a href="tel:+22654015687">+226 54 01 56 87</a></footer>
+      </div>
+    </div>
+  </section>
+</main>
 
-        <!-- ...::: Start Skill Display Section :::... -->
-        <div id="competences" class="skill-display-section section-gap-tb-165 section-bg pos-relative">
-            <div class="skill-display-section-box">
-                <div class="container">
-                    <div class="row align-items-center">
-                        <div class="col-xl-6 col-xxl-5">
-                            <div class="section-content" data-reveal="left">
-                                <span class="section-tag">Compétences Techniques</span>
-                                <h2 class="section-title">Mon Expertise Technique.</h2>
-                                <p style="color: #aaa; margin-bottom: 30px;">+4 ans d'expérience en conception et
-                                    implémentation de solutions Web et Mobile robustes. Expert dans les stacks Angular,
-                                    Spring Boot et Flutter.</p>
-                                <a href="mailto:boubaKabore50@gmail.com"
-                                    class="btn btn-xl btn-outline-one icon-space-left">Me Contacter <i
-                                        class="icofont-envelope"></i></a>
-                                <a href="assets/images/Curriculum_Vitae.pdf" target="_blank"
-                                    class="btn btn-xl btn-outline-one icon-space-left ms-md-3 mt-3 mt-md-0">Télécharger
-                                    CV <i class="icofont-download"></i></a>
-                            </div>
-                        </div>
-                        <div class="col-xl-6 col-xxl-6 offset-xxl-1">
-                            <div class="skill-bento-grid">
-                                <div class="skill-bento-item glass-card bento-hero" data-reveal="zoom">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">Backend</span>
-                                            <span class="skill-tools">Java · Spring Boot · Spring Cloud</span>
-                                        </div>
-                                        <span class="skill-percent-badge">90%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="90"></div>
-                                    </div>
-                                </div>
-                                <div class="skill-bento-item glass-card" data-reveal="zoom" data-reveal-delay="80">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">Frontend</span>
-                                            <span class="skill-tools">Angular · TypeScript</span>
-                                        </div>
-                                        <span class="skill-percent-badge">85%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="85"></div>
-                                    </div>
-                                </div>
-                                <div class="skill-bento-item glass-card" data-reveal="zoom" data-reveal-delay="140">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">Mobile</span>
-                                            <span class="skill-tools">Flutter · Dart</span>
-                                        </div>
-                                        <span class="skill-percent-badge">80%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="80"></div>
-                                    </div>
-                                </div>
-                                <div class="skill-bento-item glass-card" data-reveal="zoom" data-reveal-delay="200">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">Bases de données</span>
-                                            <span class="skill-tools">PostgreSQL · MongoDB · MySQL · Redis</span>
-                                        </div>
-                                        <span class="skill-percent-badge">85%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="85"></div>
-                                    </div>
-                                </div>
-                                <div class="skill-bento-item glass-card" data-reveal="zoom" data-reveal-delay="260">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">DevOps & Messaging</span>
-                                            <span class="skill-tools">Docker · Kubernetes · Jenkins · Kafka ·
-                                                RabbitMQ</span>
-                                        </div>
-                                        <span class="skill-percent-badge">78%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="78"></div>
-                                    </div>
-                                </div>
-                                <div class="skill-bento-item glass-card" data-reveal="zoom" data-reveal-delay="320">
-                                    <div class="skill-card-head">
-                                        <div class="skill-title-group">
-                                            <span class="skill-title">Sécurité</span>
-                                            <span class="skill-tools">Spring Security · Keycloak · OWASP</span>
-                                        </div>
-                                        <span class="skill-percent-badge">82%</span>
-                                    </div>
-                                    <div class="skill-box">
-                                        <div class="progress-line" data-width="82"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="skill-display-shape"></div>
-        </div>
-        <!-- ...::: End Skill Display Section :::... -->
+<script>
+  /* Interface de base : fonctionne même sans la 3D (menu mobile, mode clair/sombre, formulaire). */
+  (function () {
+    var d = document.documentElement;
 
-        <!-- ...::: Start Counter Display Section :::... -->
-        <div class="counter-display-section section-gap-tb-165 section-bg-2">
-            <div class="counter-display-wrapper">
-                <div class="container">
-                    <div class="counter-bento-row">
-                        <div class="counterup-single-item">
-                            <div class="icon"><img src="assets/images/icon/counterup-icon-1.png" alt=""></div>
-                            <div class="content">
-                                <h2 class="number"><span class="counter">9</span>+</h2>
-                                <span class="text">Projets Réalisés</span>
-                            </div>
-                        </div>
-                        <div class="counterup-single-item">
-                            <div class="icon"><img src="assets/images/icon/counterup-icon-2.png" alt=""></div>
-                            <div class="content">
-                                <h2 class="number"><span class="counter">4</span>+</h2>
-                                <span class="text">Années d'Expérience</span>
-                            </div>
-                        </div>
-                        <div class="counterup-single-item">
-                            <div class="icon"><img src="assets/images/icon/counterup-icon-3.png" alt=""></div>
-                            <div class="content">
-                                <h2 class="number"><span class="counter">8</span>+</h2>
-                                <span class="text">Institutions & Entreprises</span>
-                            </div>
-                        </div>
-                        <div class="counterup-single-item">
-                            <div class="icon"><img src="assets/images/icon/counterup-icon-1.png" alt=""></div>
-                            <div class="content">
-                                <h2 class="number"><span class="counter">30</span>+</h2>
-                                <span class="text">Professionnels Formés</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- ...::: End Counter Display Section :::... -->
+    var menuBtn = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
+    menuBtn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 
-        <!-- ...::: Start Project Display Section :::... -->
-        <div id="projets" class="project-display-section section-gap-tb-165">
-            <div class="project-display-box">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-12 col-xl-12 d-block d-md-flex justify-content-between">
-                            <div class="section-content pos-relative" data-reveal>
-                                <span class="section-tag">Réalisations Majeures</span>
-                                <h2 class="section-title">Mes Projets Stratégiques</h2>
-                            </div>
-                            <div class="default-nav-style mt-6 mb-6 mb-md-0">
-                                <div class="slider-button button-prev"><i class="icofont-double-left"></i></div>
-                                <div class="slider-button button-next"><i class="icofont-double-right"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="project-display-wrapper">
-                    <div class="project-display-slider">
-                        <div class="swiper-container">
-                            <div class="swiper-wrapper">
-                                <!-- Projet 1 : LANAYA -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/LANAYA.png" alt="LANAYA"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/LANAYA.png" alt="LANAYA"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-db">PostgreSQL</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                            <span class="tech-badge tech-badge-queue">RabbitMQ</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="#">LANAYA — Téléprocédures Administratives</a></h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Trésor Public Burkinabè</a></li>
+    var themeBtn = document.querySelector('.theme-btn');
+    themeBtn.addEventListener('click', function () {
+      var next = d.dataset.theme === 'clair' ? 'sombre' : 'clair';
+      var apply = function () {
+        d.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('themechange'));
+      };
+      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!document.startViewTransition || reduced) {
+        d.classList.add('theme-fade'); apply();
+        setTimeout(function () { d.classList.remove('theme-fade'); }, 500);
+        return;
+      }
+      var r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(apply).ready.then(function () {
+        d.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      });
+    });
 
-                                        </ul>
-                                        <p class="project-impact">Dématérialisation complète des échanges et
-                                            réduction des délais de traitement des dossiers.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 2 : ONI-BF -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/ONI.png" alt="ONI-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/ONI.png" alt="ONI-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-db">PostgreSQL</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                            <span class="tech-badge tech-badge-queue">RabbitMQ</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="#">Accès Base de Données Nat. d'Identité — ONI-BF</a>
-                                        </h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Office National d'Identification Burkinabè</a></li>
-                                        </ul>
-                                        <p class="project-impact">Garantie de l'intégrité des données et
-                                            sécurisation des accès critiques.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 3 : Justice -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/JUSTICE.png"
-                                                alt="Justice" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/JUSTICE.png"
-                                                alt="Justice" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-db">PostgreSQL</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                            <span class="tech-badge tech-badge-messaging">Kafka</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="#">Chaînes Pénale & Administrative — Min. Justice</a>
-                                        </h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Ministère de la Justice Burkinabè</a></li>
-                                        </ul>
-                                        <p class="project-impact">Accélération du traitement des procédures et
-                                            amélioration de la traçabilité judiciaire.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 4 : ITIE-BF -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/ITIE.png" alt="ITIE-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/ITIE.png" alt="ITIE-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-db">MongoDB</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="https://sp-itie.switch-maker.net/" target="_blank"
-                                                rel="noopener">Base de Données ITIE-BF — Industries
-                                                Extractives</a></h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Initiative pour la Transparence dans les Industries
-                                                    Extractives Burkinabè</a></li>
+    /* Envoi du formulaire sans quitter la page (FormSubmit, mode AJAX) ; sans JS, envoi classique. */
+    var form = document.querySelector('.contact-form'), status = form.querySelector('.form-status');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.textContent = 'Envoi en cours…';
+      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form)
+      }).then(function (r) { if (!r.ok) throw new Error(); form.reset(); status.textContent = 'Merci, votre message est bien parti.'; })
+        .catch(function () { status.textContent = "L'envoi a échoué. Écrivez-moi directement à boubaKabore50@gmail.com."; });
+    });
+  })();
+</script>
 
-                                        </ul>
-                                        <p class="project-impact">Digitalisation du rapportage national,
-                                            fiabilité et transparence des statistiques du secteur minier.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 5 : SMPay -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/SMPAY.png" alt="SMPay"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/SMPAY.png" alt="SMPay"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-db">PostgreSQL</span>
-                                            <span class="tech-badge tech-badge-messaging">Kafka</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="https://smpay.switch-maker.com/about" target="_blank"
-                                                rel="noopener">Agrégateur de Paiement SMPay — Switch Maker</a>
-                                        </h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Fintech</a></li>
-                                            <li><a href="#">API Paiement</a></li>
-                                        </ul>
-                                        <p class="project-impact">Fiabilisation des flux financiers et suivi
-                                            analytique des transactions en temps réel.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 6 : e-BDT-BF -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/E-BDT.png" alt="e-BDT-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/E-BDT.png" alt="e-BDT-BF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                            <span class="tech-badge tech-badge-queue">RabbitMQ</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                            <span class="tech-badge tech-badge-messaging">Kafka</span>
-                                            <span class="tech-badge tech-badge-graphql">GraphQL</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="https://e-bdt.finances.bf/qui-sommes-nous"
-                                                target="_blank" rel="noopener">e-BDT-BF — Banque du Trésor Burkinabè</a>
-                                        </h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Banque en Ligne</a></li>
-                                            <li><a href="#">Virements Sécurisés</a></li>
+<script type="module">
+  import * as THREE from 'three';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import Lenis from 'lenis';
 
-                                        </ul>
-                                        <p class="project-impact">Dématérialisation complète des flux financiers
-                                            du Trésor et sécurisation des transactions.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 7 : ZI-DATA -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/ZIDATA.png"
-                                                alt="ZI-DATA" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/ZIDATA.png"
-                                                alt="ZI-DATA" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-flutter">Flutter</span>
-                                            <span class="tech-badge tech-badge-db">MongoDB</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="#">ZI-DATA — Collecte & BI Géolocalisée —
-                                                SOGEDI-CI</a></h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">SOGEDI Côte d'Ivoire</a></li>
-                                        </ul>
-                                        <p class="project-impact">Synchronisation offline/online et automatisation
-                                            du reporting décisionnel géolocalisé.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 8 : SIG-OQSF -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/OQSF.png" alt="SIG-OQSF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/OQSF.png" alt="SIG-OQSF"
-                                                style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="https://oqsf.ubrainsoft.net/" target="_blank"
-                                                rel="noopener">SIG-OQSF — Qualité des Services Financiers BF</a>
-                                        </h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Observatoire OQSF Burkinabè</a></li>
-                                        </ul>
-                                        <p class="project-impact">Automatisation du pilotage stratégique et
-                                            amélioration de l'éducation financière du public.</p>
-                                    </div>
-                                </div>
-                                <!-- Projet 9 : CEPI-CI -->
-                                <div class="project-box-single-item swiper-slide">
-                                    <div class="img-box">
-                                        <div class="bg-overlay"></div>
-                                        <div class="bg-image"><img src="assets/images/CEPICI.png"
-                                                alt="CEPI-CI" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="image"><img src="assets/images/CEPICI.png"
-                                                alt="CEPI-CI" style="object-fit:cover;width:100%;height:100%;"></div>
-                                        <div class="tech-badge-row">
-                                            <span class="tech-badge tech-badge-angular">Angular</span>
-                                            <span class="tech-badge tech-badge-spring">Spring Boot</span>
-                                            <span class="tech-badge tech-badge-security">Keycloak</span>
-                                            <span class="tech-badge tech-badge-storage">MinIO</span>
-                                        </div>
-                                    </div>
-                                    <div class="content">
-                                        <h4 class="title"><a href="#">Portail Promotionnel — CEPI-CI</a></h4>
-                                        <ul class="catagory-nav-item">
-                                            <li><a href="#">Centre de Promotion des Investissements — Côte
-                                                    d'Ivoire</a></li>
-                                        </ul>
-                                        <p class="project-impact">Accroissement de la visibilité internationale
-                                            des opportunités d'investissement et de mise en relation.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- ...::: End Project Display Section :::... -->
+  // Hauteur de chaque scène en écrans (1 unité = 1 hauteur d'écran) et point d'arrêt du menu dans la scène.
+  // Le contenu collant reste en place pendant (h - 1) écrans : chaque scène doit finir sa sortie avant.
+  const SCENES = [
+    { id: 'accueil', h: 1.6, stop: 0 },
+    { id: 'parcours', h: 3.2, stop: 1.7 },
+    { id: 'architecture', h: 3.0, stop: 1.5 },
+    { id: 'realisations', h: 3.6, stop: 0.75 },
+    { id: 'methode', h: 2.8, stop: 1.3 },
+    { id: 'contact', h: 2.0, stop: 1.0 },
+  ];
 
-        <!-- ...::: Start Testimonial / Experience Section :::... -->
-        <div id="experience" class="testimonial-display-section section-gap-tb-165 section-bg">
-            <!-- Title outside the slider box so cards can't cover it -->
-            <div class="container" style="position: relative; z-index: 10; padding-bottom: 80px;">
-                <div class="row">
-                    <div class="col-12 text-center">
-                        <div class="section-content pos-relative" data-reveal>
-                            <span class="section-tag" style="color: #fff;">Parcours & Formations</span>
-                            <h2 class="section-title" style="color: #fff;">Mon Expérience Professionnelle</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="testimonial-display-box d-flex flex-column align-items-center d-xl-block pos-relative">
-                <div class="container">
+  // Domaines du réseau 3D (le premier est au centre).
+  const HUBS = ['Backend', 'Sécurité', 'Événementiel', 'Données', 'DevOps', 'Front & mobile', 'BI & monitoring'];
 
-                    <div class="testimonial-display-wrapper">
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="testimonial-display-slider">
-                                    <div class="swiper-container">
-                                        <div class="swiper-wrapper">
-                                            <!-- Poste actuel : Lead -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&raquo;</span>
-                                                    <p class="text">Lead Développeur Full-Stack chez Switch Maker,
-                                                        Ouagadougou — Depuis Janvier 2026. Direction technique de
-                                                        bout en bout (Spring Boot, Angular, Flutter), arbitrage des
-                                                        choix d'architecture, revues de code et animation de
-                                                        formations techniques (30+ ingénieurs et cadres du Trésor
-                                                        Public formés).</p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Switch Maker</h4>
-                                                            <span class="designation">Lead Développeur Full-Stack —
-                                                                Depuis 2026</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Développeur Full-Stack -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&raquo;</span>
-                                                    <p class="text">Développeur Full-Stack chez Switch Maker,
-                                                        Ouagadougou — Janvier 2023 à Décembre 2025. Modélisation et
-                                                        administration de bases de données SQL/NoSQL à forte charge
-                                                        transactionnelle, pipeline CI/CD Docker/Kafka, intégration
-                                                        d'APIs sécurisées pour des solutions Fintech et
-                                                        institutionnelles.</p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Switch Maker</h4>
-                                                            <span class="designation">Développeur Full-Stack —
-                                                                2023-2025</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Stage pré-embauche -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&raquo;</span>
-                                                    <p class="text">Développeur Full-Stack (Stage pré-embauche) chez
-                                                        Switch Maker, Ouagadougou — Juillet à Décembre 2022.
-                                                        Conception et déploiement combiné Spring Boot / Angular /
-                                                        Flutter pour des applications métiers complètes, modélisation
-                                                        de bases de données et API RESTful.</p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Switch Maker</h4>
-                                                            <span class="designation">Stage pré-embauche —
-                                                                2022</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Stage de fin d'études -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&raquo;</span>
-                                                    <p class="text">Développeur Web (Stage de fin d'études) chez
-                                                        Anptic, Ouagadougou — Novembre 2021 à Mai 2022. Conception et
-                                                        développement complet d'une application web PHP / Laravel,
-                                                        création de la base de données et mise en place d'APIs REST
-                                                        — mémoire de fin d'études soutenu avec succès.</p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Anptic</h4>
-                                                            <span class="designation">Stage de fin d'études —
-                                                                2021-2022</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Formation Master -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&#9670;</span>
-                                                    <p class="text">Master — Management des Systèmes d'Information
-                                                        à l'Université Aube Nouvelle, Ouagadougou (2024-2025).
-                                                        Formation axée sur la gouvernance SI,
-                                                        l'architecture d'entreprise et le pilotage de projets
-                                                        numériques.</p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Université Aube Nouvelle</h4>
-                                                            <span class="designation">Master — MSI —
-                                                                2024-2025</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Formation Licence -->
-                                            <div class="testimonial-slider-single-item swiper-slide">
-                                                <div class="inner-shape inner-shape-top-right"></div>
-                                                <div class="content">
-                                                    <span class="icon">&#9670;</span>
-                                                    <p class="text">Licence en Technologie du Génie Informatique à
-                                                        l'Université Aube Nouvelle, Bobo-Dioulasso (2018-2021).
-                                                        Solide
-                                                        formation en algorithmique, bases de données, réseaux et
-                                                        développement logiciel. Stages en entreprise intégrés au
-                                                        cursus.
-                                                    </p>
-                                                    <div class="info">
-                                                        <div class="author">
-                                                            <h4 class="name">Université Aube Nouvelle</h4>
-                                                            <span class="designation">Licence — Génie Informatique —
-                                                                2018-2021</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="default-nav-style mt-5 mt-xl-0">
-                    <div class="slider-button button-prev"><i class="icofont-double-left"></i></div>
-                    <div class="slider-button button-next"><i class="icofont-double-right"></i></div>
-                </div>
-            </div>
-        </div>
-        <!-- ...::: End Testimonial / Experience Section :::... -->
+  function hasWebGL() {
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+    catch { return false; }
+  }
 
-        <!-- ...::: Start Company Logo / Compétences Transverses Section :::... -->
-        <div class="company-logo-display section-mt-165">
-            <div class="company-logo-display-box">
-                <div class="container">
-                    <div class="row">
-                        <div class="col">
-                            <div class="section-content pos-relative" data-reveal>
-                                <span class="section-tag">Stack Technique</span>
-                                <h2 class="section-title">Technologies & Outils Maîtrisés</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="company-logo-display-wrapper">
-                        <div class="row">
-                            <div class="col">
-                                <div class="tech-bento-grid">
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom">
-                                        <div class="tech-icon-wrap"><img src="assets/images/springboot.png"
-                                                alt="Spring Boot"></div>
-                                        <span class="tech-name">Spring Boot</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="60">
-                                        <div class="tech-icon-wrap"><img src="assets/images/angular.png"
-                                                alt="Angular"></div>
-                                        <span class="tech-name">Angular</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="120">
-                                        <div class="tech-icon-wrap"><img src="assets/images/flutter.png"
-                                                alt="Flutter"></div>
-                                        <span class="tech-name">Flutter</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="180">
-                                        <div class="tech-icon-wrap"><img src="assets/images/postgresSql.jpeg"
-                                                alt="PostgreSQL"></div>
-                                        <span class="tech-name">PostgreSQL</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="240">
-                                        <div class="tech-icon-wrap"><img src="assets/images/MongoDB.jpg"
-                                                alt="MongoDB"></div>
-                                        <span class="tech-name">MongoDB</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="300">
-                                        <div class="tech-icon-wrap"><img src="assets/images/docker.jpeg"
-                                                alt="Docker"></div>
-                                        <span class="tech-name">Docker</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="360">
-                                        <div class="tech-icon-wrap"><img src="assets/images/github.png"
-                                                alt="GitHub"></div>
-                                        <span class="tech-name">Git / GitHub</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="420">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/keycloak.svg" alt="Keycloak"></div>
-                                        <span class="tech-name">Keycloak</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="480">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/kafka.svg" alt="Apache Kafka"></div>
-                                        <span class="tech-name">Apache Kafka</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="540">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/rabbitmq.svg" alt="RabbitMQ"></div>
-                                        <span class="tech-name">RabbitMQ</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="600">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/kubernetes.svg" alt="Kubernetes"></div>
-                                        <span class="tech-name">Kubernetes</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="660">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/jenkins.svg" alt="Jenkins"></div>
-                                        <span class="tech-name">Jenkins</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="720">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/springcloud.svg" alt="Spring Cloud"></div>
-                                        <span class="tech-name">Spring Cloud</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="780">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/redis.svg" alt="Redis"></div>
-                                        <span class="tech-name">Redis</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="840">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/graphql.svg" alt="GraphQL"></div>
-                                        <span class="tech-name">GraphQL</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="900">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/metabase.svg" alt="Metabase"></div>
-                                        <span class="tech-name">Metabase</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="960">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/grafana.svg" alt="Grafana"></div>
-                                        <span class="tech-name">Grafana</span>
-                                    </div>
-                                    <div class="tech-bento-card glass-card" data-reveal="zoom"
-                                        data-reveal-delay="1020">
-                                        <div class="tech-icon-wrap icon-chip-light"><img
-                                                src="assets/images/kibana.svg" alt="Kibana"></div>
-                                        <span class="tech-name">Kibana</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- ...::: End Company Logo Section :::... -->
+  export async function startStory() {
+    const html = document.documentElement;
+    const mobile = matchMedia('(max-width: 860px)').matches;
+    const N = mobile ? 1100 : 2600;
+    const cleanups = [];
+    const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); cleanups.push(() => t.removeEventListener(ev, fn, o)); };
 
-        <!-- ...::: Start Langues & Soft Skills Section (ex Blog) :::... -->
-        <div class="blog-feed-display-section section-gap-tb-165">
-            <div class="blog-feed-display-box">
-                <div class="container">
-                    <div class="row">
-                        <div class="col">
-                            <div class="section-content pos-relative text-center" data-reveal>
-                                <span class="section-tag">Profil Complet</span>
-                                <h2 class="section-title">Soft Skills, Langues & Centres d'Intérêt</h2>
-                            </div>
-                        </div>
-                    </div>
+    // ---------- Three.js ----------
+    const canvas = document.getElementById('scene-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+    renderer.setSize(innerWidth, innerHeight, false);
 
-                    <div class="blog-feed-display-wrapper">
-                        <div class="profile-bento-grid">
-                            <!-- Soft Skills -->
-                            <div class="profile-bento-item glass-card bento-large" data-reveal="zoom">
-                                <div class="bento-icon"><i class="icofont-brainstorming"></i></div>
-                                <span class="bento-label">Qualités</span>
-                                <h4 class="bento-title">Soft Skills</h4>
-                                <div class="chip-row">
-                                    <span class="chip">Autonomie</span>
-                                    <span class="chip">Rigueur</span>
-                                    <span class="chip">Esprit d'analyse</span>
-                                    <span class="chip">Leadership</span>
-                                    <span class="chip">Force de proposition</span>
-                                    <span class="chip">Souci du détail</span>
-                                </div>
-                            </div>
-                            <!-- Langues -->
-                            <div class="profile-bento-item glass-card bento-small" data-reveal="zoom"
-                                data-reveal-delay="80">
-                                <div class="bento-icon"><i class="icofont-speech-comments"></i></div>
-                                <span class="bento-label">Communication</span>
-                                <h4 class="bento-title">Langues</h4>
-                                <div class="lang-item">
-                                    <div class="lang-head"><span>Français</span><span class="lang-level">Natif</span>
-                                    </div>
-                                    <div class="lang-bar"><span data-width="100"
-                                            style="--target-width:100%"></span></div>
-                                </div>
-                                <div class="lang-item">
-                                    <div class="lang-head"><span>Anglais</span><span
-                                            class="lang-level">Courant</span></div>
-                                    <div class="lang-bar"><span data-width="85" style="--target-width:85%"></span>
-                                    </div>
-                                </div>
-                                <div class="lang-item">
-                                    <div class="lang-head"><span>Espagnol</span><span
-                                            class="lang-level">Intermédiaire</span></div>
-                                    <div class="lang-bar"><span data-width="55" style="--target-width:55%"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Centres d'intérêt -->
-                            <div class="profile-bento-item glass-card bento-small" data-reveal="zoom"
-                                data-reveal-delay="140">
-                                <div class="bento-icon"><i class="icofont-heart-alt"></i></div>
-                                <span class="bento-label">En dehors du code</span>
-                                <h4 class="bento-title">Centres d'Intérêt</h4>
-                                <div class="chip-row">
-                                    <span class="chip"><i class="icofont-music-disk"></i> Musique</span>
-                                    <span class="chip"><i class="icofont-football"></i> Sport</span>
-                                    <span class="chip"><i class="icofont-airplane-alt"></i> Voyage</span>
-                                    <span class="chip"><i class="icofont-computer"></i> Veille Techno</span>
-                                </div>
-                            </div>
-                            <!-- Méthodes -->
-                            <div class="profile-bento-item glass-card bento-small" data-reveal="zoom"
-                                data-reveal-delay="200">
-                                <div class="bento-icon"><i class="icofont-chart-flow"></i></div>
-                                <span class="bento-label">Process</span>
-                                <h4 class="bento-title">Méthodes</h4>
-                                <div class="chip-row">
-                                    <span class="chip">Agile / Scrum</span>
-                                    <span class="chip">UML</span>
-                                    <span class="chip">MERISE</span>
-                                </div>
-                            </div>
-                            <!-- Business Intelligence -->
-                            <div class="profile-bento-item glass-card bento-small" data-reveal="zoom"
-                                data-reveal-delay="260">
-                                <div class="bento-icon"><i class="icofont-chart-bar-graph"></i></div>
-                                <span class="bento-label">Pilotage & Reporting</span>
-                                <h4 class="bento-title">Business Intelligence</h4>
-                                <div class="chip-row">
-                                    <span class="chip">Metabase</span>
-                                    <span class="chip">Grafana</span>
-                                    <span class="chip">Kibana</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- ...::: End Langues & Soft Skills Section :::... -->
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x000000, 16, 34);
+    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 14);
 
-        <!-- ...::: Start Footer Section :::... -->
-        <footer id="contact" class="footer-section section-bg overflow-hidden pos-relative">
-            <div class="footer-inner-shape-top-left"></div>
-            <div class="footer-inner-shape-top-right"></div>
-            <div class="footer-section-top section-gap-t-165">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="section-content pos-relative text-center" data-reveal>
-                                <span class="section-tag">Restons en Contact</span>
-                                <h2 class="section-title">Intéressé par mon profil ?</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="footer-top-wrapper">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-9 col-xl-8">
-                                <div class="glass-card ask-contact-form-box" style="padding: 40px 30px;"
-                                    data-reveal="zoom">
-                                    <form id="ask-contact-form" class="ask-contact-form" novalidate
-                                        action="https://formsubmit.co/boubaKabore50@gmail.com" method="POST">
-                                        <input type="hidden" name="_subject" value="Nouveau message — Portfolio">
-                                        <input type="hidden" name="_template" value="table">
-                                        <input type="hidden" name="_captcha" value="false">
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="ask-form-group">
-                                                    <label for="ask-name">Nom complet</label>
-                                                    <input id="ask-name" name="name" type="text"
-                                                        placeholder="Votre nom" autocomplete="name">
-                                                    <span class="field-status"><i
-                                                            class="icofont-check-circled valid-icon"></i><i
-                                                            class="icofont-close-circled invalid-icon"></i></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="ask-form-group">
-                                                    <label for="ask-email">Email</label>
-                                                    <input id="ask-email" name="email" type="email"
-                                                        placeholder="vous@exemple.com" autocomplete="email">
-                                                    <span class="field-status"><i
-                                                            class="icofont-check-circled valid-icon"></i><i
-                                                            class="icofont-close-circled invalid-icon"></i></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12">
-                                                <div class="ask-form-group">
-                                                    <label for="ask-subject">Sujet</label>
-                                                    <input id="ask-subject" name="subject" type="text"
-                                                        placeholder="Objet de votre message">
-                                                    <span class="field-status"><i
-                                                            class="icofont-check-circled valid-icon"></i><i
-                                                            class="icofont-close-circled invalid-icon"></i></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12">
-                                                <div class="ask-form-group">
-                                                    <label for="ask-message">Message</label>
-                                                    <textarea id="ask-message" name="message"
-                                                        placeholder="Parlez-moi de votre projet..."></textarea>
-                                                    <span class="field-status"><i
-                                                            class="icofont-check-circled valid-icon"></i><i
-                                                            class="icofont-close-circled invalid-icon"></i></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12">
-                                                <button type="submit"
-                                                    class="btn btn-lg btn-outline-one ask-form-submit icon-space-left">
-                                                    Envoyer le message <i class="icofont-paper-plane"></i>
-                                                </button>
-                                                <p class="ask-form-note"></p>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-center section-gap-tb-165">
-                <div class="container">
-                    <div class="row justify-content-between align-items-center mb-n5">
-                        <div class="col-auto mb-5">
-                            <div class="footer-single-info">
-                                <a href="tel:+22654015687" class="info-box">
-                                    <span class="icon"><i class="icofont-phone"></i></span>
-                                    <span class="text">+226 54 01 56 87</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-auto mb-5">
-                            <div class="footer-single-info">
-                                <a href="mailto:boubaKabore50@gmail.com" class="info-box">
-                                    <span class="icon"><i class="icofont-envelope-open"></i></span>
-                                    <span class="text">boubaKabore50@gmail.com</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-auto mb-5">
-                            <div class="footer-single-info">
-                                <a href="https://wa.me/225787139649" target="_blank" class="info-box">
-                                    <span class="icon"><i class="icofont-whatsapp"></i></span>
-                                    <span class="text">+225 07 87 13 96 49</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-auto mb-5">
-                            <div class="footer-single-info">
-                                <ul class="social-link">
-                                    <li><a href="https://www.linkedin.com/in/aboubacar-kabore-85463b244/"
-                                            target="_blank"><i class="icofont-linkedin"></i></a></li>
-                                    <li><a href="mailto:boubaKabore50@gmail.com" target="_blank"><i
-                                                class="icofont-envelope"></i></a></li>
-                                    <li><a href="tel:+22654015687" target="_blank"><i class="icofont-phone"></i></a>
-                                    </li>
-                                    <li><a href="https://wa.me/225787139649" target="_blank"><i
-                                                class="icofont-whatsapp"></i></a></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <div class="container">
-                    <div
-                        class="row justify-content-center justify-content-md-between align-items-center flex-column-reverse flex-md-row">
-                        <div class="col-auto">
-                            <div class="footer-copyright">
-                                <p class="copyright-text">&copy; 2026 <a href="index.html">Aboubacar Sany Kaboré</a>
-                                    &mdash; Senior Software Engineer | Tech Lead Full-Stack &mdash; Ouagadougou,
-                                    Burkina Faso</p>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <!-- <a href="index.html" class="footer-logo">
-                                <div class="logo">
-                                    <img src="assets/images/logo/logo.png" alt="ASK">
-                                </div>
-                            </a> -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
-        <!-- ...::: End Footer Section :::... -->
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5 * Math.PI));
+    const key = new THREE.DirectionalLight(0xffffff, 1.1 * Math.PI); key.position.set(4, 6, 8); scene.add(key);
+    const rim = new THREE.PointLight(0x9fc2ff, 1.4 * Math.PI, 0, 0); rim.position.set(-6, -2, 4); scene.add(rim);
 
-        <!-- material-scrolltop button -->
-        <button class="material-scrolltop" type="button"></button>
-    </main>
+    const world = new THREE.Group(); scene.add(world);
 
-    <!-- Minify Version -->
-    <script src="assets/js/vendor.min.js"></script>
-    <script src="assets/js/plugins.min.js"></script>
+    // Portrait : la photo entière, aux coins arrondis.
+    const H = 6.2, W = H * 1125 / 1206; // proportions de bouba.jpeg (1125 × 1206)
+    const roundRect = (w, h, r) => {
+      const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
+      sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+      sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+      return sh;
+    };
+    const photoTex = await new THREE.TextureLoader().loadAsync('/assets/images/bouba.jpeg');
+    photoTex.colorSpace = THREE.SRGBColorSpace;
+    photoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const photoGeo = new THREE.ShapeGeometry(roundRect(W, H, 0.3), 12);
+    const uv = photoGeo.attributes.uv, pos = photoGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / W + 0.5, pos.getY(i) / H + 0.5);
+    const logoMat = new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, toneMapped: false });
+    const logo = new THREE.Group();
+    logo.add(new THREE.Mesh(photoGeo, logoMat));
+    world.add(logo);
 
-    <!--Main JS-->
-    <script src="assets/js/main.js"></script>
-    <script src="assets/js/modern-enhance.js"></script>
+    // Positions des particules pour chaque forme.
+    const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+    const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+    const aA = new Float32Array(N * 3), aB = new Float32Array(N * 3), aC = new Float32Array(N * 3), aD = new Float32Array(N * 3), aR = new Float32Array(N);
 
+    // Forme A : un halo de particules qui suit le contour du cadre.
+    const v = new THREE.Vector3();
+    const hw = W / 2 + 0.45, hh = H / 2 + 0.45, per = 4 * (hw + hh);
+    for (let i = 0; i < N; i++) {
+      let d = rnd() * per, x, y, nx, ny;
+      if (d < 2 * hw) { x = -hw + d; y = hh; nx = 0; ny = 1; }
+      else if ((d -= 2 * hw) < 2 * hh) { x = hw; y = hh - d; nx = 1; ny = 0; }
+      else if ((d -= 2 * hh) < 2 * hw) { x = hw - d; y = -hh; nx = 0; ny = -1; }
+      else { d -= 2 * hw; x = -hw; y = -hh + d; nx = -1; ny = 0; }
+      const out = rnd() < 0.25 ? Math.abs(gauss()) * 1.1 : gauss() * 0.15;
+      v.set(x + nx * out, y + ny * out, gauss() * 0.25).toArray(aA, i * 3);
+      aR[i] = rnd();
+    }
+
+    const hubPos = HUBS.map((_, i) => {
+      if (i === 0) return new THREE.Vector3(0, 0, 0);
+      const a = (i - 1) / (HUBS.length - 1) * Math.PI * 2 + 0.4;
+      return new THREE.Vector3(Math.cos(a) * 5.2, Math.sin(a) * 3.1, Math.sin(a * 2) * 1.8);
+    });
+    for (let i = 0; i < N; i++) {
+      if (rnd() < 0.16) {
+        v.set(gauss(), gauss(), gauss()).normalize().multiplyScalar(6 + rnd() * 8);
+      } else {
+        const h = hubPos[i % HUBS.length];
+        const r = i % HUBS.length === 0 ? 0.9 : 0.65;
+        v.set(h.x + gauss() * r, h.y + gauss() * r, h.z + gauss() * r);
+      }
+      v.toArray(aB, i * 3);
+
+      // Ruban du temps : part du premier plan et file vers le fond, à droite du texte.
+      const t = rnd(), w = rnd() - 0.5;
+      v.set(1.2 + (t - 0.5) * 7 + Math.sin(t * 9) * 0.6 + gauss() * 0.12,
+        (t - 0.5) * 3.2 + Math.sin(t * 7) * 0.5 + w * 0.8,
+        (0.5 - t) * 16 + gauss() * 0.25);
+      v.toArray(aC, i * 3);
+
+      const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
+      const R = 3.3 + gauss() * 0.05;
+      v.set(Math.cos(th) * rad * R, y * R, Math.sin(th) * rad * R);
+      v.toArray(aD, i * 3);
+    }
+
+    const ptsGeo = new THREE.BufferGeometry();
+    ptsGeo.setAttribute('position', new THREE.BufferAttribute(aA, 3));
+    ptsGeo.setAttribute('aA', new THREE.BufferAttribute(aA, 3));
+    ptsGeo.setAttribute('aB', new THREE.BufferAttribute(aB, 3));
+    ptsGeo.setAttribute('aC', new THREE.BufferAttribute(aC, 3));
+    ptsGeo.setAttribute('aD', new THREE.BufferAttribute(aD, 3));
+    ptsGeo.setAttribute('aR', new THREE.BufferAttribute(aR, 1));
+    const U = {
+      wA: { value: 1 }, wB: { value: 0 }, wC: { value: 0 }, wD: { value: 0 },
+      uScatter: { value: 0 }, uTime: { value: 0 }, uOpacity: { value: 1 },
+      uSize: { value: (mobile ? 2.6 : 3.0) * renderer.getPixelRatio() },
+      uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() },
+    };
+    const ptsMat = new THREE.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false,
+      vertexShader: /* glsl */`
+        attribute vec3 aA; attribute vec3 aB; attribute vec3 aC; attribute vec3 aD; attribute float aR;
+        uniform float wA, wB, wC, wD, uScatter, uTime, uSize;
+        varying float vR;
+        void main() {
+          vec3 p = (aA * wA + aB * wB + aC * wC + aD * wD) / (wA + wB + wC + wD + 1e-4);
+          vec3 dir = normalize(vec3(sin(aR * 91.7), cos(aR * 47.3), sin(aR * 13.1 + 1.0)) + 1e-3);
+          p += dir * uScatter * (0.4 + aR * 1.6);
+          p += 0.06 * vec3(sin(uTime * 0.9 + aR * 40.0), cos(uTime * 0.7 + aR * 30.0), sin(uTime * 0.8 + aR * 20.0));
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uSize * (0.5 + aR) * (16.0 / -mv.z);
+          vR = aR;
+        }`,
+      fragmentShader: /* glsl */`
+        uniform vec3 uC1, uC2; uniform float uOpacity;
+        varying float vR;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          if (d > 0.5) discard;
+          gl_FragColor = vec4(mix(uC1, uC2, step(0.82, vR)), smoothstep(0.5, 0.05, d) * uOpacity);
+          #include <colorspace_fragment>
+        }`,
+    });
+    const points = new THREE.Points(ptsGeo, ptsMat);
+    points.frustumCulled = false;
+    world.add(points);
+
+    // Réseau : nœuds, liaisons et impulsions (événements).
+    const net = new THREE.Group(); world.add(net);
+    const hubMat = new THREE.MeshBasicMaterial({ transparent: true });
+    const hubGeo = new THREE.IcosahedronGeometry(0.15, 2);
+    hubPos.forEach((p, i) => { const m = new THREE.Mesh(hubGeo, hubMat); m.position.copy(p); m.scale.setScalar(i === 0 ? 1.6 : 1); net.add(m); });
+    const edges = [];
+    for (let i = 1; i < HUBS.length; i++) { edges.push([0, i]); edges.push([i, i === HUBS.length - 1 ? 1 : i + 1]); }
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(edges.flatMap(([a, b]) => [hubPos[a], hubPos[b]]));
+    const lineMat = new THREE.LineBasicMaterial({ transparent: true });
+    net.add(new THREE.LineSegments(lineGeo, lineMat));
+
+    const dot = document.createElement('canvas'); dot.width = dot.height = 64;
+    const g2 = dot.getContext('2d'), grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,.6)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g2.fillStyle = grad; g2.fillRect(0, 0, 64, 64);
+    const dotTex = new THREE.CanvasTexture(dot); dotTex.colorSpace = THREE.SRGBColorSpace;
+    const P = mobile ? 36 : 70;
+    const pulses = Array.from({ length: P }, () => ({ e: Math.floor(rnd() * edges.length), t: rnd(), s: 0.25 + rnd() * 0.5, dir: rnd() < 0.5 ? 1 : -1 }));
+    const pulseArr = new Float32Array(P * 3);
+    const pulseGeo = new THREE.BufferGeometry(); pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulseArr, 3));
+    const pulseMat = new THREE.PointsMaterial({ size: 0.42, map: dotTex, transparent: true, depthWrite: false });
+    const pulsePts = new THREE.Points(pulseGeo, pulseMat); pulsePts.frustumCulled = false; net.add(pulsePts);
+
+    // Étiquettes HTML des nœuds.
+    const labelsLayer = document.getElementById('labels');
+    const labels = HUBS.map((name) => { const el = document.createElement('span'); el.className = 'hub-label'; el.textContent = name; labelsLayer.appendChild(el); return el; });
+
+    // ---------- Couleurs selon le mode ----------
+    function applyTheme() {
+      const cs = getComputedStyle(html), c = (n) => cs.getPropertyValue(n).trim();
+      const light = html.dataset.theme === 'clair';
+      scene.background = new THREE.Color(c('--bg'));
+      scene.fog.color.set(c('--bg'));
+      U.uC1.value.set(c('--p1')); U.uC2.value.set(c('--p2'));
+      hubMat.color.set(c('--hub')); lineMat.color.set(c('--line')); pulseMat.color.set(light ? c('--accent') : '#ffffff');
+      for (const m of [ptsMat, pulseMat]) { m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; }
+      render(gsap.ticker.time);
+    }
+
+    // ---------- État unique animé par GSAP ----------
+    const mq = matchMedia('(max-width: 860px)');
+    const L = () => mq.matches
+      ? { gx: 0, gy: 2.5, cz: 17, k: 0.6 }
+      : { gx: 3.4, gy: 0.2, cz: 14, k: 1 };
+    const st = { wA: 1, wB: 0, wC: 0, wD: 0, scatter: 0, logo: 1, pts: 1, net: 0, labels: 0, rotY: -0.25, spin: 0,
+      gx: 1, gy: 1, cx: 0, cy: 0, dz: 0, intro: 0 }; // gx/gy : coefficients de la mise en page ; dz : recul de caméra
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    on(window, 'pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.tx = e.clientX / innerWidth - 0.5; mouse.ty = e.clientY / innerHeight - 0.5; } });
+
+    const tmp = new THREE.Vector3();
+    function render(time) {
+      U.uTime.value = time;
+      U.wA.value = st.wA; U.wB.value = st.wB; U.wC.value = st.wC; U.wD.value = st.wD;
+      U.uScatter.value = st.scatter + (1 - st.intro) * 6;
+      U.uOpacity.value = st.pts * st.intro;
+      mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
+
+      const lay = L();
+      world.position.set(st.gx * lay.gx, st.gy * lay.gy, 0);
+      world.scale.setScalar(lay.k);
+      world.rotation.y = st.rotY + time * 0.06 * st.spin + mouse.x * 0.25;
+      world.rotation.x = mouse.y * 0.15;
+      logo.visible = st.logo > 0.01;
+      logoMat.opacity = st.logo * st.intro;
+      const wy = Math.atan2(Math.sin(world.rotation.y), Math.cos(world.rotation.y)); // angle ramené entre -π et π
+      logo.rotation.y = Math.sin(time * 0.6) * 0.06 - wy; // le portrait reste face à la caméra, avec un léger balancement
+      logo.scale.setScalar(0.85 + 0.15 * st.intro);
+
+      net.visible = st.net > 0.01;
+      lineMat.opacity = st.net * 0.45; hubMat.opacity = st.net; pulseMat.opacity = st.net;
+      if (net.visible) {
+        const dt = gsap.ticker.deltaRatio() / 60;
+        pulses.forEach((p, i) => {
+          p.t += p.s * dt; if (p.t > 1) { p.t = 0; p.e = Math.floor(Math.random() * edges.length); p.dir = Math.random() < 0.5 ? 1 : -1; }
+          const [a, b] = edges[p.e], t = p.dir > 0 ? p.t : 1 - p.t;
+          tmp.lerpVectors(hubPos[a], hubPos[b], t).toArray(pulseArr, i * 3);
+        });
+        pulseGeo.attributes.position.needsUpdate = true;
+      }
+
+      camera.position.set(st.cx, st.cy, lay.cz + st.dz);
+      camera.lookAt(st.cx, st.cy * 0.5, 0);
+
+      labelsLayer.style.opacity = st.labels * st.net;
+      if (st.labels > 0.01) {
+        world.updateMatrixWorld();
+        hubPos.forEach((p, i) => {
+          tmp.copy(p).applyMatrix4(world.matrixWorld).project(camera);
+          labels[i].style.transform = `translate(${(tmp.x * 0.5 + 0.5) * innerWidth}px, ${(-tmp.y * 0.5 + 0.5) * innerHeight}px)`;
+        });
+      }
+      renderer.render(scene, camera);
+    }
+    const tick = (time) => render(time);
+
+    // ---------- Défilement : Lenis + une chronologie maîtresse ----------
+    gsap.registerPlugin(ScrollTrigger);
+    html.classList.add('anim');
+    SCENES.forEach((s) => document.getElementById(s.id).style.setProperty('--h', s.h * 100 + 'vh'));
+    const start = {}; let acc = 0;
+    SCENES.forEach((s) => { start[s.id] = acc; acc += s.h; });
+    const TOTAL = acc - 1;
+
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    const lenisRaf = (t) => lenis.raf(t * 1000);
+    gsap.ticker.add(lenisRaf);
+    gsap.ticker.lagSmoothing(0);
+
+    // Titres mot par mot.
+    document.querySelectorAll('.split').forEach((el) => {
+      el.setAttribute('aria-label', el.textContent);
+      el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+    });
+    const q = (sel) => gsap.utils.toArray(sel);
+    const words = (id) => q(`#${id} .split .w > span`);
+    const wordsIn = { yPercent: 110 }, wordsTo = { yPercent: 0, stagger: 0.03, duration: 0.35, ease: 'power3.out' };
+    const fadeUp = (targets, pos, extra = {}) => tl.fromTo(targets, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.08, ease: 'power2.out', ...extra }, pos);
+    const leave = (id, pos) => tl.to(`#${id} .pin > *`, { opacity: 0, y: -50, duration: 0.35, ease: 'power1.in' }, pos);
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: document.body, start: 0, end: 'max', scrub: 1 },
+    });
+
+    // Scène 1 : accueil → le monogramme se défait en ruban (parcours).
+    let p = start.accueil;
+    tl.to('#accueil .pin > *, #accueil .scroll-hint', { opacity: 0, y: -60, duration: 0.45, ease: 'power1.in' }, p + 0.5);
+    tl.to(st, { logo: 0, duration: 0.4 }, p + 0.75);
+    tl.to(st, { scatter: 2.5, duration: 0.5, ease: 'power2.in' }, p + 0.7).to(st, { scatter: 0, duration: 0.6, ease: 'power2.out' }, p + 1.2);
+    tl.to(st, { wA: 0, wC: 1, duration: 1.0, ease: 'power2.inOut' }, p + 0.8);
+    tl.to(st, { gx: 0.8, gy: 0.7, rotY: 0, cx: -1.2, cy: -0.6, duration: 1.0, ease: 'power2.inOut' }, p + 0.8);
+
+    // Scène 2 : parcours → on voyage le long du ruban.
+    p = start.parcours;
+    tl.to(st, { cx: 1.2, cy: 0.6, duration: 2.6 }, p + 0.4);
+    tl.fromTo(words('parcours'), wordsIn, wordsTo, p + 0.1);
+    fadeUp('#parcours .eyebrow', p + 0.05);
+    fadeUp('#parcours .step', p + 0.35, { stagger: 0.22 });
+    fadeUp('#parcours .counter, #parcours .edu', p + 0.8, { stagger: 0.1 });
+    q('#parcours [data-count]').forEach((el, i) => {
+      const o = { v: 0 }, end = +el.dataset.count, suf = el.dataset.suffix || '';
+      el.textContent = '0' + suf;
+      tl.fromTo(o, { v: 0 }, { v: end, duration: 0.5, onUpdate: () => { el.textContent = Math.round(o.v) + suf; } }, p + 0.8 + i * 0.08);
+    });
+    leave('parcours', p + 1.8);
+
+    // Scène 3 : compétences → le ruban devient un réseau de microservices.
+    p = start.architecture;
+    tl.to(st, { wC: 0, wB: 1, duration: 0.9, ease: 'power2.inOut' }, p - 0.35);
+    tl.to(st, { cx: 0, cy: 0, gx: 1, gy: 1, dz: 2, duration: 0.9, ease: 'power2.inOut' }, p - 0.35);
+    tl.to(st, { net: 1, spin: 1, duration: 0.5 }, p + 0.2);
+    tl.to(st, { labels: 1, duration: 0.3 }, p + 0.45);
+    tl.to(st, { rotY: 0.9, duration: 3.0 }, p);
+    tl.fromTo(words('architecture'), wordsIn, wordsTo, p + 0.15);
+    fadeUp('#architecture .eyebrow, #architecture .lead', p + 0.1);
+    fadeUp('#architecture .chip', p + 0.6, { stagger: 0.12 });
+    tl.to(st, { labels: 0, duration: 0.3 }, p + 1.6);
+    leave('architecture', p + 1.6);
+
+    // Scène 4 : réalisations → cartes qui glissent, caméra qui s'approche.
+    p = start.realisations;
+    tl.to(st, { dz: -2, rotY: 2.2, duration: 3.6 }, p);
+    tl.to(st, { pts: 0.55, duration: 0.4 }, p);
+    tl.fromTo(words('realisations'), wordsIn, wordsTo, p + 0.1);
+    fadeUp('#realisations .eyebrow, #realisations .lead, #realisations .progress', p + 0.05);
+    const cards = q('#realisations .card');
+    const bar = document.querySelector('#realisations .progress .bar i'), pnum = document.querySelector('#realisations .pnum');
+    cards.forEach((c, i) => {
+      const t0 = p + 0.3 + i * 0.5;
+      tl.fromTo(c, { xPercent: 110, opacity: 0, rotate: 4 }, { xPercent: 0, opacity: 1, rotate: 0, duration: 0.4, ease: 'power3.out' }, t0);
+      tl.call(() => { pnum.textContent = '0' + (i + 1); }, null, t0 + 0.2);
+      tl.to(bar, { scaleX: (i + 1) / cards.length, duration: 0.3 }, t0);
+      if (i < cards.length - 1) tl.to(c, { xPercent: -30, opacity: 0, scale: 0.92, duration: 0.4, ease: 'power2.in' }, t0 + 0.5);
+    });
+    tl.to(st, { pts: 1, duration: 0.4 }, p + 2.6);
+    leave('realisations', p + 2.2);
+
+    // Scène 5 : méthode → le réseau se resserre en sphère (bouclier).
+    p = start.methode;
+    tl.to(st, { wB: 0, wD: 1, net: 0, dz: 0, duration: 0.9, ease: 'power2.inOut' }, p - 0.3);
+    tl.to(st, { rotY: 3.4, duration: 2.8 }, p);
+    tl.fromTo(words('methode'), wordsIn, wordsTo, p + 0.15);
+    fadeUp('#methode .eyebrow', p + 0.1);
+    fadeUp('#methode .pillar', p + 0.45, { stagger: 0.14 });
+    fadeUp('#methode .lead', p + 0.95);
+    leave('methode', p + 1.4);
+
+    // Scène 6 : contact → le monogramme se reforme.
+    p = start.contact;
+    tl.to(st, { wD: 0, wA: 1, spin: 0, rotY: Math.PI * 2 - 0.25, duration: 0.9, ease: 'power2.inOut' }, p - 0.35);
+    tl.to(st, { scatter: 1.5, duration: 0.4, ease: 'power2.in' }, p - 0.35).to(st, { scatter: 0, duration: 0.5, ease: 'power2.out' }, p + 0.05);
+    tl.to(st, { logo: 1, duration: 0.4 }, p + 0.35);
+    tl.fromTo(words('contact'), wordsIn, wordsTo, p + 0.15);
+    fadeUp('#contact .eyebrow, #contact .lead', p + 0.1);
+    fadeUp('#contact .actions, #contact form, #contact footer', p + 0.35, { stagger: 0.1 });
+    tl.set({}, {}, TOTAL); // la chronologie dure exactement le défilement disponible
+    // Avec un décalage (stagger), GSAP ne cache d'avance que le premier élément : on place tout à l'état de départ.
+    tl.progress(1, true).progress(0, true);
+
+    // Introduction (au chargement, hors défilement).
+    gsap.to(st, { intro: 1, duration: 2.2, ease: 'power3.out' });
+    gsap.from(words('accueil'), { yPercent: 110, duration: 0.9, stagger: 0.08, ease: 'power3.out', delay: 0.2 });
+    gsap.from('#accueil .hero-in', { y: 24, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out', delay: 0.5 });
+
+    // ---------- Navigation : le menu fait défiler l'histoire ----------
+    const navLinks = q('[data-nav]');
+    const targetY = (id) => { const s = SCENES.find((x) => x.id === id); return document.getElementById(id).offsetTop + s.stop * innerHeight; };
+    navLinks.forEach((a) => on(a, 'click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // garde Ctrl/Cmd + clic
+      e.preventDefault();
+      const id = a.dataset.nav, y = targetY(id);
+      const dist = Math.abs(y - lenis.scroll) / innerHeight;
+      lenis.scrollTo(y, { duration: gsap.utils.clamp(1.2, 3.2, 0.9 + dist * 0.3) });
+      history.replaceState(null, '', '#' + id);
+    }));
+    const setActive = (id) => q('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === id));
+    SCENES.forEach((s) => ScrollTrigger.create({
+      trigger: '#' + s.id, start: 'top center', end: 'bottom center',
+      onToggle: (self) => self.isActive && setActive(s.id === 'accueil' ? null : s.id),
+    }));
+
+    // ---------- Taille, mode, démarrage ----------
+    on(window, 'resize', () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight, false);
+    });
+    on(window, 'themechange', applyTheme);
+    applyTheme();
+    gsap.ticker.add(tick);
+    ScrollTrigger.refresh();
+
+    const hash = location.hash.slice(1);
+    if (SCENES.some((s) => s.id === hash)) lenis.scrollTo(targetY(hash), { immediate: true });
+
+    window.__story = { st, ready: true, points: N };
+
+    // Fonction d'arrêt : libère tout.
+    return function stopStory() {
+      gsap.ticker.remove(tick); gsap.ticker.remove(lenisRaf);
+      tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill();
+      ScrollTrigger.getAll().forEach((t) => t.kill());
+      lenis.destroy();
+      cleanups.forEach((f) => f());
+      labelsLayer.replaceChildren();
+      [photoGeo, ptsGeo, hubGeo, lineGeo, pulseGeo].forEach((g) => g.dispose());
+      [logoMat, ptsMat, hubMat, lineMat, pulseMat].forEach((m) => m.dispose());
+      dotTex.dispose(); photoTex.dispose();
+      renderer.dispose();
+      html.classList.remove('anim');
+    };
+  }
+
+  const html = document.documentElement;
+  if (html.classList.contains('static')) {
+    // Mouvement réduit demandé : version simplifiée.
+  } else if (!hasWebGL()) {
+    html.classList.add('static', 'no-webgl');
+  } else {
+    startStory().then((stop) => { window.__stopStory = stop; }).catch((err) => {
+      console.error(err);
+      html.classList.remove('anim'); html.classList.add('static');
+      gsap.set('.pin > *, .pin *', { clearProps: 'all' });
+    });
+  }
+</script>
 </body>
-
 </html>
