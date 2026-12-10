@@ -87,7 +87,8 @@ ${PROJETS.map((p) => `      <li><a href="/projets/${p.slug}.html">${esc(p.titre)
 function pageProjet(p, i) {
   const prev = PROJETS[(i - 1 + PROJETS.length) % PROJETS.length];
   const next = PROJETS[(i + 1) % PROJETS.length];
-  const img = p.image ? { src: `/assets/images/projets/${p.image}`, ...jpegSize(join(ROOT, 'assets/images/projets', p.image)) } : null;
+  const file = p.image || p.logo;
+  const img = file ? { src: `/assets/images/projets/${file}`, ...jpegSize(join(ROOT, 'assets/images/projets', file)) } : null;
   const facts = [['Client', p.client], ['Pays', p.pays], ['Domaine', domaine(p.domaine)]].filter(([, v]) => v);
   let d = 0; const delay = () => `style="--d:${(d++ * 0.08 + 0.25).toFixed(2)}s"`;
   return head({
@@ -104,9 +105,13 @@ function pageProjet(p, i) {
   <dl class="facts rise" ${delay()}>
 ${facts.map(([k, v]) => `    <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('\n')}
   </dl>
-${img ? `  <figure class="shot rise" ${delay()}>
+${img && p.image ? `  <figure class="shot rise" ${delay()}>
     <img src="${img.src}" alt="Page d'accueil publique de ${esc(p.titre)}" width="${img.w}" height="${img.h}">
     <figcaption>Page d'accueil publique de la plateforme.</figcaption>
+  </figure>
+` : ''}${img && !p.image ? `  <figure class="shot shot-logo rise" ${delay()}>
+    <img src="${img.src}" alt="Logo du client : ${esc(p.client)}" width="${img.w}" height="${img.h}">
+    <figcaption>Logo du client : ${esc(p.client)}.</figcaption>
   </figure>
 ` : ''}  <div class="blocks">
     <section class="block rise" ${delay()}>
@@ -160,7 +165,7 @@ ${DOMAINES.map((dom) => `  <section class="domain rise" ${delay()} aria-labelled
     <h2 id="d-${dom.id}">${esc(dom.titre)}</h2>
     <ul class="grid">
 ${PROJETS.filter((p) => p.domaine === dom.id).map((p) => `      <li><a class="tile" href="/projets/${p.slug}.html">
-        ${p.image ? `<img src="/assets/images/projets/${p.image}" alt="" loading="lazy" width="400" height="225">` : `<span class="noimg" aria-hidden="true">${esc(p.titre.slice(0, 2))}</span>`}
+        ${p.image ? `<img src="/assets/images/projets/${p.image}" alt="" loading="lazy" width="400" height="225">` : p.logo ? `<img class="logo" src="/assets/images/projets/${p.logo}" alt="" loading="lazy" width="400" height="225">` : `<span class="noimg" aria-hidden="true">${esc(p.titre.slice(0, 2))}</span>`}
         <strong style="view-transition-name: ${vtName(p)}">${esc(p.titre)}</strong>
         <span>${esc(p.sousTitre)}</span>
       </a></li>`).join('\n')}

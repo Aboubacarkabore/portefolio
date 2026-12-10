@@ -2,6 +2,7 @@
 // Pour modifier un projet : changer le texte ici, puis lancer `npm run projets` pour régénérer les pages.
 // `stack` ne liste que les technologies que le CV associe à ce projet ; laisser vide sinon.
 // `image` : capture de la page d'accueil publique, dans assets/images/projets/ (laisser vide s'il n'y en a pas).
+// `logo` : à défaut de capture, logo de l'organisation cliente (JPEG carré), dans assets/images/projets/.
 
 export const DOMAINES = [
   { id: 'fintech', titre: 'Fintech & banque' },
@@ -141,6 +142,7 @@ export const PROJETS = [
       'Modules de suivi des stocks de la réserve',
     ],
     impact: 'Suivi des stocks de la réserve digitalisé, pour une meilleure visibilité et une gestion plus fiable.',
+    logo: 'rrsa-cedeao-logo.jpg',
   },
   {
     slug: 'zi-data',
